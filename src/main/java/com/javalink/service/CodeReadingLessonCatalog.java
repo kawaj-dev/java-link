@@ -40,6 +40,7 @@ public class CodeReadingLessonCatalog {
         public static final String STAGE9_LESSON_ID = "constructor-program-reading";
         public static final String STAGE10_LESSON_ID = "encapsulation-program-reading";
         public static final String STAGE11_LESSON_ID = "inheritance-program-reading";
+        public static final String STAGE12_LESSON_ID = "override-program-reading";
         private static final String OFFICIAL_REFERENCES_TITLE =
                         "このページの技術的根拠：Javaの公式仕様・API";
         private static final String DISPLAY_AND_NEWLINE_CARD = "画面に表示して改行する";
@@ -94,9 +95,10 @@ public class CodeReadingLessonCatalog {
                 CodeReadingLessonDefinition stage10 = createStage10(
                                 stage2, stage4, stage8, stage9);
                 CodeReadingLessonDefinition stage11 = createStage11();
+                CodeReadingLessonDefinition stage12 = createStage12();
                 definitionsInOrder = List.of(
                                 stage1, stage2, stage3, stage4, stage5,
-                                stage6, stage7, stage8, stage9, stage10, stage11);
+                                stage6, stage7, stage8, stage9, stage10, stage11, stage12);
                 definitions = definitionsInOrder.stream().collect(Collectors.toUnmodifiableMap(
                                 CodeReadingLessonDefinition::lessonId,
                                 Function.identity()));
@@ -464,6 +466,49 @@ public class CodeReadingLessonCatalog {
                                 createStage11Circuits(),
                                 createStage11CodeLines(),
                                 "red\nCharging");
+        }
+
+        private static CodeReadingLessonDefinition createStage12() {
+                return new CodeReadingLessonDefinition(
+                                STAGE12_LESSON_ID,
+                                "Stage 12",
+                                "オーバーライドを使って乗り物ごとの動作を変えよう",
+                                """
+                                                public class Main {
+                                                    public static void main(String[] args) {
+                                                        Car car = new Car();
+                                                        Airplane airplane = new Airplane();
+
+                                                        car.move();
+                                                        airplane.move();
+                                                    }
+                                                }
+
+                                                class Vehicle {
+                                                    public void move() {
+                                                        System.out.println("Moving");
+                                                    }
+                                                }
+
+                                                class Car extends Vehicle {
+                                                    @Override
+                                                    public void move() {
+                                                        System.out.println("Driving on the road");
+                                                    }
+                                                }
+
+                                                class Airplane extends Vehicle {
+                                                    @Override
+                                                    public void move() {
+                                                        System.out.println("Flying in the sky");
+                                                    }
+                                                }
+                                                """,
+                                createStage12Steps(),
+                                createStage12Parts(),
+                                createStage12Circuits(),
+                                createStage12CodeLines(),
+                                "Driving on the road\nFlying in the sky");
         }
 
         private static List<CodeReadingStepDefinition> createStage1Steps() {
@@ -4365,6 +4410,195 @@ public class CodeReadingLessonCatalog {
                                 part("part-11", 11, "ElectricCarがCarを継承する", "class ElectricCar extends Car {", List.of("electric-class-keyword", "electric-class-name", "extends-keyword", "extended-car-name", "electric-class-open"), List.of("class", "ElectricCar", "extends", "Car", "{"), "extendsでCarを直接のスーパークラスに指定する"),
                                 part("part-12", 12, "superでCarコンストラクタを呼ぶ", "ElectricCar(String color) {\n    super(color);\n}", List.of("electric-constructor-name", "electric-constructor-parameter", "electric-constructor-open", "super-keyword", "super-argument", "super-semicolon", "electric-constructor-close"), List.of("ElectricCar", "String color", "{", "super", "color", ";", "}"), "super(color)でCarコンストラクタへ初期色を渡す"),
                                 part("part-13", 13, "ElectricCar独自のchargeを作る", "public void charge() {\n    System.out.println(\"Charging\");\n}\n}", List.of("charge-public-void", "charge-name", "charge-open", "charge-print-command", "charging-literal", "charge-close", "electric-class-close"), List.of("public void", "charge()", "{", "System.out.println", "\"Charging\"", "}", "}"), "ElectricCar独自のcharge()を宣言しクラスを閉じる"));
+        }
+
+        private static List<CodeReadingStepDefinition> createStage12Steps() {
+                List<CodeReadingExplanationSection> referenceVariable = referenceVariableExplanation();
+                List<CodeReadingExplanationSection> assignment = assignmentExplanation();
+                List<CodeReadingExplanationSection> instanceCreation = instanceCreationExplanation();
+                return List.of(
+                                richStep("class-public", 1, "public", "public", "accessible", PUBLIC_CARD, "アクセス修飾子", PUBLIC_EXPLANATION),
+                                richStep("class-keyword", 2, "class", "class", "declare-class", CLASS_CARD, "クラスを作るキーワード", CLASS_EXPLANATION),
+                                richStep("class-name", 3, "Main", "Main", "main-class-name", CLASS_NAME_CARD, "クラス名", CLASS_NAME_EXPLANATION),
+                                richStep("class-open", 4, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("main-public", 5, "public", "public", "accessible", PUBLIC_CARD, "アクセス修飾子", PUBLIC_EXPLANATION),
+                                richStep("main-static", 6, "static", "static", "without-instance", STATIC_CARD, "static修飾子", STATIC_EXPLANATION),
+                                richStep("main-void", 7, "void", "void", "no-return", VOID_CARD, "戻り値の型", VOID_EXPLANATION),
+                                richStep("main-name", 8, "main", "main", "program-entry", MAIN_CARD, "メソッド名", MAIN_EXPLANATION),
+                                richStep("main-string-array", 9, "String[]", "String[]", "multiple-strings", STRING_ARRAY_CARD, "引数の型", STRING_ARRAY_EXPLANATION),
+                                richStep("main-args", 10, "args", "args", "argument-variable", ARGS_CARD, "引数名", ARGS_EXPLANATION),
+                                richStep("main-open", 11, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("car-type", 12, "Car", "Car", "reference-type", "Car型の変数", "参照型", stage12CarTypeExplanation()),
+                                richStep("car-variable", 13, "car", "car", "reference-variable", "車を参照する変数", "参照変数", referenceVariable),
+                                richStep("car-assignment", 14, "=", "=", "assignment", "生成した参照を代入する", "代入演算子", assignment),
+                                richStep("car-new", 15, "new", "new", "instance-creation", "新しいインスタンスを生成する", "クラスインスタンス生成", instanceCreation),
+                                richStep("car-constructor-call", 16, "Car()", "Car()", "constructor-call", "Carのコンストラクタを呼ぶ", "コンストラクタ呼び出し", instanceCreation),
+                                richStep("car-semicolon", 17, ";", ";", "command-end", "文の終わり", "セミコロン", SEMICOLON_EXPLANATION),
+                                richStep("airplane-type", 18, "Airplane", "Airplane", "reference-type", "Airplane型の変数", "参照型", airplaneTypeExplanation()),
+                                richStep("airplane-variable", 19, "airplane", "airplane", "reference-variable", "飛行機を参照する変数", "参照変数", referenceVariable),
+                                richStep("airplane-assignment", 20, "=", "=", "assignment", "生成した参照を代入する", "代入演算子", assignment),
+                                richStep("airplane-new", 21, "new", "new", "instance-creation", "新しいインスタンスを生成する", "クラスインスタンス生成", instanceCreation),
+                                richStep("airplane-constructor-call", 22, "Airplane()", "Airplane()", "constructor-call", "Airplaneのコンストラクタを呼ぶ", "コンストラクタ呼び出し", instanceCreation),
+                                richStep("airplane-semicolon", 23, ";", ";", "command-end", "文の終わり", "セミコロン", SEMICOLON_EXPLANATION),
+                                richStep("car-move-owner", 24, "car", "car", "method-owner", "Carインスタンスを参照する", "参照変数", referenceVariable),
+                                richStep("car-move-call", 25, "move()", "move()", "overridden-method-call", "Carで定義したmoveを呼ぶ", "メソッド呼び出し", carMoveCallExplanation()),
+                                richStep("car-move-semicolon", 26, ";", ";", "command-end", "文の終わり", "セミコロン", SEMICOLON_EXPLANATION),
+                                richStep("airplane-move-owner", 27, "airplane", "airplane", "method-owner", "Airplaneインスタンスを参照する", "参照変数", referenceVariable),
+                                richStep("airplane-move-call", 28, "move()", "move()", "overridden-method-call", "Airplaneで定義したmoveを呼ぶ", "メソッド呼び出し", airplaneMoveCallExplanation()),
+                                richStep("airplane-move-semicolon", 29, ";", ";", "command-end", "文の終わり", "セミコロン", SEMICOLON_EXPLANATION),
+                                richStep("main-close", 30, "}", "}", "close-method", "mainメソッドを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION),
+                                richStep("main-class-close", 31, "}", "}", "close-class", "Mainクラスを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION),
+                                richStep("vehicle-class-keyword", 32, "class", "class", "declare-class", CLASS_CARD, "クラスを作るキーワード", CLASS_EXPLANATION),
+                                richStep("vehicle-class-name", 33, "Vehicle", "Vehicle", "superclass-name", "乗り物の共通クラス", "スーパークラス", vehicleExplanation()),
+                                richStep("vehicle-class-open", 34, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("vehicle-move-public-void", 35, "public void", "public void", "method-modifiers", "外から呼べて値を返さない", "メソッド修飾子と戻り値", publicVoidExplanation()),
+                                richStep("vehicle-move-name", 36, "move()", "move()", "superclass-method", "乗り物の共通動作", "インスタンスメソッド", vehicleMoveExplanation()),
+                                richStep("vehicle-move-open", 37, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("vehicle-print-command", 38, "System.out.println", "System.out.println", "display-and-newline", DISPLAY_AND_NEWLINE_CARD, "標準出力メソッド", SYSTEM_OUT_PRINTLN_EXPLANATION),
+                                richStep("moving-literal", 39, "\"Moving\"", "\"Moving\"", "string-literal", "Vehicleの動作を表す文字列", "文字列リテラル", movingLiteralExplanation()),
+                                richStep("vehicle-move-close", 40, "}", "}", "close-method", "moveメソッドを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION),
+                                richStep("vehicle-class-close", 41, "}", "}", "close-class", "Vehicleクラスを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION),
+                                richStep("car-class-keyword", 42, "class", "class", "declare-class", CLASS_CARD, "クラスを作るキーワード", CLASS_EXPLANATION),
+                                richStep("car-class-name", 43, "Car", "Car", "subclass-name", "Vehicleを継承する車", "サブクラス", carSubclassExplanation()),
+                                richStep("car-extends", 44, "extends", "extends", "inheritance", "Vehicleを継承する", "extends", stage12ExtendsExplanation()),
+                                richStep("car-vehicle-name", 45, "Vehicle", "Vehicle", "superclass-name", "直接のスーパークラス", "スーパークラス", vehicleExplanation()),
+                                richStep("car-class-open", 46, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("car-override", 47, "@Override", "@Override", "override-annotation", "オーバーライドをコンパイラに確認させる", "@Override", overrideAnnotationExplanation()),
+                                richStep("car-move-public-void", 48, "public void", "public void", "method-modifiers", "外から呼べて値を返さない", "メソッド修飾子と戻り値", publicVoidExplanation()),
+                                richStep("car-move-name-declaration", 49, "move()", "move()", "overriding-method", "Vehicleのmoveをオーバーライドする", "オーバーライド", overrideExplanation()),
+                                richStep("car-move-open", 50, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("car-print-command", 51, "System.out.println", "System.out.println", "display-and-newline", DISPLAY_AND_NEWLINE_CARD, "標準出力メソッド", SYSTEM_OUT_PRINTLN_EXPLANATION),
+                                richStep("driving-literal", 52, "\"Driving on the road\"", "\"Driving on the road\"", "string-literal", "車独自の動作を表す文字列", "文字列リテラル", drivingLiteralExplanation()),
+                                richStep("car-move-close", 53, "}", "}", "close-method", "moveメソッドを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION),
+                                richStep("car-class-close", 54, "}", "}", "close-class", "Carクラスを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION),
+                                richStep("airplane-class-keyword", 55, "class", "class", "declare-class", CLASS_CARD, "クラスを作るキーワード", CLASS_EXPLANATION),
+                                richStep("airplane-class-name", 56, "Airplane", "Airplane", "subclass-name", "Vehicleを継承する飛行機", "サブクラス", airplaneSubclassExplanation()),
+                                richStep("airplane-extends", 57, "extends", "extends", "inheritance", "Vehicleを継承する", "extends", stage12ExtendsExplanation()),
+                                richStep("airplane-vehicle-name", 58, "Vehicle", "Vehicle", "superclass-name", "直接のスーパークラス", "スーパークラス", vehicleExplanation()),
+                                richStep("airplane-class-open", 59, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("airplane-override", 60, "@Override", "@Override", "override-annotation", "オーバーライドをコンパイラに確認させる", "@Override", overrideAnnotationExplanation()),
+                                richStep("airplane-move-public-void", 61, "public void", "public void", "method-modifiers", "外から呼べて値を返さない", "メソッド修飾子と戻り値", publicVoidExplanation()),
+                                richStep("airplane-move-name-declaration", 62, "move()", "move()", "overriding-method", "Vehicleのmoveをオーバーライドする", "オーバーライド", overrideExplanation()),
+                                richStep("airplane-move-open", 63, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("airplane-print-command", 64, "System.out.println", "System.out.println", "display-and-newline", DISPLAY_AND_NEWLINE_CARD, "標準出力メソッド", SYSTEM_OUT_PRINTLN_EXPLANATION),
+                                richStep("flying-literal", 65, "\"Flying in the sky\"", "\"Flying in the sky\"", "string-literal", "飛行機独自の動作を表す文字列", "文字列リテラル", flyingLiteralExplanation()),
+                                richStep("airplane-move-close", 66, "}", "}", "close-method", "moveメソッドを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION),
+                                richStep("airplane-class-close", 67, "}", "}", "close-class", "Airplaneクラスを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION));
+        }
+
+        private static List<CodeReadingExplanationSection> stage12CarTypeExplanation() {
+                return List.of(textSection("Car型", text("CarはVehicleを継承したクラスで、carは生成したCarインスタンスを参照します。")));
+        }
+
+        private static List<CodeReadingExplanationSection> airplaneTypeExplanation() {
+                return List.of(textSection("Airplane型", text("AirplaneはVehicleを継承したクラスで、airplaneは生成したAirplaneインスタンスを参照します。")));
+        }
+
+        private static List<CodeReadingExplanationSection> carMoveCallExplanation() {
+                return List.of(textSection("Carのmove()呼び出し", text("carが参照するCarインスタンスに対してmove()を呼び出します。"), text("CarはVehicleのmove()をオーバーライドしているため、Carで定義した処理が実行されます。")));
+        }
+
+        private static List<CodeReadingExplanationSection> airplaneMoveCallExplanation() {
+                return List.of(textSection("Airplaneのmove()呼び出し", text("airplaneが参照するAirplaneインスタンスに対してmove()を呼び出します。"), text("AirplaneはVehicleのmove()をオーバーライドしているため、Airplaneで定義した処理が実行されます。")));
+        }
+
+        private static List<CodeReadingExplanationSection> vehicleExplanation() {
+                return List.of(textSection("Vehicleスーパークラス", text("VehicleはCarとAirplaneに共通するmove()を宣言するスーパークラスです。")));
+        }
+
+        private static List<CodeReadingExplanationSection> vehicleMoveExplanation() {
+                return List.of(textSection("Vehicleのmove()", text("Vehicleが持つ移動動作の実装です。CarとAirplaneは、このインスタンスメソッドに対してそれぞれ独自の実装を定義します。"), text("このmainメソッドではVehicleインスタンスのmove()を呼ばないため、Movingは表示されません。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, jls17Reference("§8.4.8.1", "Overriding (by Instance Methods)", "サブクラスのインスタンスメソッドがスーパークラスのメソッドをオーバーライドする条件を定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.8.1")));
+        }
+
+        private static List<CodeReadingExplanationSection> carSubclassExplanation() {
+                return List.of(textSection("Carサブクラス", text("CarはVehicleを継承し、move()に車独自の実装を定義します。")));
+        }
+
+        private static List<CodeReadingExplanationSection> airplaneSubclassExplanation() {
+                return List.of(textSection("Airplaneサブクラス", text("AirplaneはVehicleを継承し、move()に飛行機独自の実装を定義します。")));
+        }
+
+        private static List<CodeReadingExplanationSection> stage12ExtendsExplanation() {
+                return List.of(textSection("extendsによる継承", text("extends Vehicleは、Vehicleを直接のスーパークラスとして指定します。"), text("Stage 11では継承した機能の利用と独自機能の追加を学びました。ここでは継承元のmove()に対してサブクラス独自の実装を定義します。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, jls17Reference("§8.1.4", "Superclasses and Subclasses", "extends節が直接のスーパークラスを指定することを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.1.4")));
+        }
+
+        private static List<CodeReadingExplanationSection> overrideExplanation() {
+                return List.of(textSection("オーバーライド　override", text("サブクラスで、スーパークラスのインスタンスメソッドに対する独自の実装を定義します。"), text("このmove()はVehicleのmove()と同じシグネチャを持ち、オーバーライドの条件を満たします。親クラスの元のmove()を書き換えたり消したりするものではありません。")), textSection("この教材での動作", text("Carのmove()はDriving on the roadを表示し、Airplaneのmove()はFlying in the skyを表示します。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, jls17Reference("§8.4.8.1", "Overriding (by Instance Methods)", "サブクラスのインスタンスメソッドがスーパークラスのメソッドをオーバーライドする条件を定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.8.1"), jls17Reference("§8.4.2", "Method Signature", "メソッドのシグネチャとオーバーライドに関係するsubsignatureを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.2")));
+        }
+
+        private static List<CodeReadingExplanationSection> overrideAnnotationExplanation() {
+                return List.of(textSection("@Overrideアノテーション", text("@Overrideは、このメソッドがスーパークラスなどのメソッドをオーバーライドする意図を示します。条件を満たさない場合、コンパイラはエラーを報告します。"), text("@Override自体がオーバーライドを成立させるのではありません。条件を満たすメソッドは@Overrideがなくてもオーバーライドします。")), textSection("アノテーション", text("アノテーションはプログラム要素に情報を関連付けるマーカーです。JLSでは、アノテーション自体は実行時の動作に影響しないと定めています。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, jls17Reference("§9.7", "Annotations", "アノテーションがプログラム要素に情報を関連付けるマーカーであることを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-9.html#jls-9.7"), jls17Reference("§9.6.4.4", "@Override", "@Overrideを付けたメソッドが所定の条件を満たさない場合にコンパイル時エラーとなることを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-9.html#jls-9.6.4.4"), javaSe17ApiReference("Override", "java.lang.Override", "@Overrideの目的とコンパイラによる検査条件を説明しています。", "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Override.html")));
+        }
+
+        private static CodeReadingOfficialReference javaSe17ApiReference(String sectionNumber, String sectionTitle, String description, String uri) {
+                return new CodeReadingOfficialReference(CodeReadingOfficialSource.JAVA_SE_API, "Java SE 17", "Java SE 17 API", sectionNumber, sectionTitle, description, URI.create(uri));
+        }
+
+        private static List<CodeReadingExplanationSection> movingLiteralExplanation() {
+                return List.of(textSection("文字列リテラル Moving", text("Vehicleのmove()が呼ばれた場合に表示する文字列です。このmainメソッドではVehicleのmove()を直接呼ばないため表示されません。")));
+        }
+
+        private static List<CodeReadingExplanationSection> drivingLiteralExplanation() {
+                return List.of(textSection("車独自の移動", text("Carでオーバーライドしたmove()が、Driving on the roadを表示します。")));
+        }
+
+        private static List<CodeReadingExplanationSection> flyingLiteralExplanation() {
+                return List.of(textSection("飛行機独自の移動", text("Airplaneでオーバーライドしたmove()が、Flying in the skyを表示します。")));
+        }
+
+        private static List<CodeReadingCircuitDefinition> createStage12Circuits() {
+                return List.of(
+                                circuit("main-class", "public class Main {", List.of("class-public", "class-keyword", "class-name", "class-open"), List.of("public", "class", "Main", "{")),
+                                circuit("main-method", "public static void main(String[] args) {", List.of("main-public", "main-static", "main-void", "main-name", "main-string-array", "main-args", "main-open"), List.of("public", "static", "void", "main", "String[]", "args", "{")),
+                                circuit("car-creation", "Car car = new Car();", List.of("car-type", "car-variable", "car-assignment", "car-new", "car-constructor-call", "car-semicolon"), List.of("Car", "car", "=", "new", "Car()", ";")),
+                                circuit("airplane-creation", "Airplane airplane = new Airplane();", List.of("airplane-type", "airplane-variable", "airplane-assignment", "airplane-new", "airplane-constructor-call", "airplane-semicolon"), List.of("Airplane", "airplane", "=", "new", "Airplane()", ";")),
+                                circuit("car-move-call", "car.move();", List.of("car-move-owner", "car-move-call", "car-move-semicolon"), List.of("car", "move()", ";")),
+                                circuit("airplane-move-call", "airplane.move();", List.of("airplane-move-owner", "airplane-move-call", "airplane-move-semicolon"), List.of("airplane", "move()", ";")),
+                                circuit("main-closes", "mainメソッドとMainクラスの終了", List.of("main-close", "main-class-close"), List.of("}", "}")),
+                                circuit("vehicle-class", "class Vehicle {", List.of("vehicle-class-keyword", "vehicle-class-name", "vehicle-class-open"), List.of("class", "Vehicle", "{")),
+                                circuit("vehicle-move", "Vehicleのmove()", List.of("vehicle-move-public-void", "vehicle-move-name", "vehicle-move-open", "vehicle-print-command", "moving-literal", "vehicle-move-close", "vehicle-class-close"), List.of("public void", "move()", "{", "System.out.println", "\"Moving\"", "}", "}")),
+                                circuit("car-class", "class Car extends Vehicle {", List.of("car-class-keyword", "car-class-name", "car-extends", "car-vehicle-name", "car-class-open"), List.of("class", "Car", "extends", "Vehicle", "{")),
+                                circuit("car-override-declaration", "Carの@Overrideとmove()", List.of("car-override", "car-move-public-void", "car-move-name-declaration", "car-move-open"), List.of("@Override", "public void", "move()", "{")),
+                                circuit("car-move-body", "Car独自の動作", List.of("car-print-command", "driving-literal", "car-move-close", "car-class-close"), List.of("System.out.println", "\"Driving on the road\"", "}", "}")),
+                                circuit("airplane-class", "class Airplane extends Vehicle {", List.of("airplane-class-keyword", "airplane-class-name", "airplane-extends", "airplane-vehicle-name", "airplane-class-open"), List.of("class", "Airplane", "extends", "Vehicle", "{")),
+                                circuit("airplane-override-declaration", "Airplaneの@Overrideとmove()", List.of("airplane-override", "airplane-move-public-void", "airplane-move-name-declaration", "airplane-move-open"), List.of("@Override", "public void", "move()", "{")),
+                                circuit("airplane-move-body", "Airplane独自の動作", List.of("airplane-print-command", "flying-literal", "airplane-move-close", "airplane-class-close"), List.of("System.out.println", "\"Flying in the sky\"", "}", "}")));
+        }
+
+        private static Map<String, List<CodeReadingCodeLineDefinition>> createStage12CodeLines() {
+                return Map.ofEntries(
+                                Map.entry("part-1", List.of(line(List.of("class-public", "class-keyword", "class-name", "class-open"), "", ""))),
+                                Map.entry("part-2", List.of(new CodeReadingCodeLineDefinition(List.of(token("main-public"), token("main-static"), token("main-void"), token("main-name"), new CodeReadingCodeTokenDefinition("main-string-array", "(", ""), new CodeReadingCodeTokenDefinition("main-args", "", ")"), token("main-open")), "", "quiz-reading-code-line--part-2"))),
+                                Map.entry("part-3", List.of(new CodeReadingCodeLineDefinition(List.of(token("car-type"), token("car-variable"), token("car-assignment"), token("car-new"), token("car-constructor-call"), token("car-semicolon")), "", ""))),
+                                Map.entry("part-4", List.of(new CodeReadingCodeLineDefinition(List.of(token("airplane-type"), token("airplane-variable"), token("airplane-assignment"), token("airplane-new"), token("airplane-constructor-call"), token("airplane-semicolon")), "", ""))),
+                                Map.entry("part-5", List.of(new CodeReadingCodeLineDefinition(List.of(new CodeReadingCodeTokenDefinition("car-move-owner", "", "."), token("car-move-call"), token("car-move-semicolon")), "", ""))),
+                                Map.entry("part-6", List.of(new CodeReadingCodeLineDefinition(List.of(new CodeReadingCodeTokenDefinition("airplane-move-owner", "", "."), token("airplane-move-call"), token("airplane-move-semicolon")), "", ""), line(List.of("main-close"), "", ""), line(List.of("main-class-close"), "", ""))),
+                                Map.entry("part-7", List.of(line(List.of("vehicle-class-keyword", "vehicle-class-name", "vehicle-class-open"), "", ""))),
+                                Map.entry("part-8", List.of(new CodeReadingCodeLineDefinition(List.of(token("vehicle-move-public-void"), token("vehicle-move-name"), token("vehicle-move-open")), "", ""), new CodeReadingCodeLineDefinition(List.of(token("vehicle-print-command"), new CodeReadingCodeTokenDefinition("moving-literal", "(", ");")), "", ""), line(List.of("vehicle-move-close"), "", ""), line(List.of("vehicle-class-close"), "", ""))),
+                                Map.entry("part-9", List.of(line(List.of("car-class-keyword", "car-class-name", "car-extends", "car-vehicle-name", "car-class-open"), "", ""))),
+                                Map.entry("part-10", List.of(line(List.of("car-override"), "", ""), new CodeReadingCodeLineDefinition(List.of(token("car-move-public-void"), token("car-move-name-declaration"), token("car-move-open")), "", ""))),
+                                Map.entry("part-11", List.of(new CodeReadingCodeLineDefinition(List.of(token("car-print-command"), new CodeReadingCodeTokenDefinition("driving-literal", "(", ");")), "", ""), line(List.of("car-move-close"), "", ""), line(List.of("car-class-close"), "", ""))),
+                                Map.entry("part-12", List.of(line(List.of("airplane-class-keyword", "airplane-class-name", "airplane-extends", "airplane-vehicle-name", "airplane-class-open"), "", ""))),
+                                Map.entry("part-13", List.of(line(List.of("airplane-override"), "", ""), new CodeReadingCodeLineDefinition(List.of(token("airplane-move-public-void"), token("airplane-move-name-declaration"), token("airplane-move-open")), "", ""))),
+                                Map.entry("part-14", List.of(new CodeReadingCodeLineDefinition(List.of(token("airplane-print-command"), new CodeReadingCodeTokenDefinition("flying-literal", "(", ");")), "", ""), line(List.of("airplane-move-close"), "", ""), line(List.of("airplane-class-close"), "", ""))));
+        }
+
+        private static List<CodeReadingPart> createStage12Parts() {
+                return List.of(
+                                part("part-1", 1, "Mainクラスを作る", "public class Main {", List.of("class-public", "class-keyword", "class-name", "class-open"), List.of("public", "class", "Main", "{"), "Mainクラスを宣言する"),
+                                part("part-2", 2, "mainメソッドを作る", "public static void main(String[] args) {", List.of("main-public", "main-static", "main-void", "main-name", "main-string-array", "main-args", "main-open"), List.of("public", "static", "void", "main", "String[]", "args", "{"), "プログラムの開始地点を宣言する"),
+                                part("part-3", 3, "車のインスタンスを生成する", "Car car = new Car();", List.of("car-type", "car-variable", "car-assignment", "car-new", "car-constructor-call", "car-semicolon"), List.of("Car", "car", "=", "new", "Car()", ";"), "Carインスタンスを生成してcarへ代入する"),
+                                part("part-4", 4, "飛行機のインスタンスを生成する", "Airplane airplane = new Airplane();", List.of("airplane-type", "airplane-variable", "airplane-assignment", "airplane-new", "airplane-constructor-call", "airplane-semicolon"), List.of("Airplane", "airplane", "=", "new", "Airplane()", ";"), "Airplaneインスタンスを生成してairplaneへ代入する"),
+                                part("part-5", 5, "車のmoveを呼び出す", "car.move();", List.of("car-move-owner", "car-move-call", "car-move-semicolon"), List.of("car", "move()", ";"), "Carでオーバーライドしたmove()を呼び出す"),
+                                part("part-6", 6, "飛行機のmoveを呼び出す", "airplane.move();\n}\n}", List.of("airplane-move-owner", "airplane-move-call", "airplane-move-semicolon", "main-close", "main-class-close"), List.of("airplane", "move()", ";", "}", "}"), "Airplaneのmove()を呼び出してmainとMainを閉じる"),
+                                part("part-7", 7, "Vehicleクラスを作る", "class Vehicle {", List.of("vehicle-class-keyword", "vehicle-class-name", "vehicle-class-open"), List.of("class", "Vehicle", "{"), "共通動作を持つVehicleを宣言する"),
+                                part("part-8", 8, "Vehicleのmoveを定義する", "public void move() {\n    System.out.println(\"Moving\");\n}\n}", List.of("vehicle-move-public-void", "vehicle-move-name", "vehicle-move-open", "vehicle-print-command", "moving-literal", "vehicle-move-close", "vehicle-class-close"), List.of("public void", "move()", "{", "System.out.println", "\"Moving\"", "}", "}"), "Vehicleの共通のmove()を定義する"),
+                                part("part-9", 9, "CarがVehicleを継承する", "class Car extends Vehicle {", List.of("car-class-keyword", "car-class-name", "car-extends", "car-vehicle-name", "car-class-open"), List.of("class", "Car", "extends", "Vehicle", "{"), "Carの直接のスーパークラスにVehicleを指定する"),
+                                part("part-10", 10, "Carのmoveをオーバーライドする", "@Override\npublic void move() {", List.of("car-override", "car-move-public-void", "car-move-name-declaration", "car-move-open"), List.of("@Override", "public void", "move()", "{"), "Vehicleのmove()に対してCar独自の実装を定義する"),
+                                part("part-11", 11, "車独自の動作を表示する", "System.out.println(\"Driving on the road\");\n}\n}", List.of("car-print-command", "driving-literal", "car-move-close", "car-class-close"), List.of("System.out.println", "\"Driving on the road\"", "}", "}"), "車が道路を走る動作を表示する"),
+                                part("part-12", 12, "AirplaneがVehicleを継承する", "class Airplane extends Vehicle {", List.of("airplane-class-keyword", "airplane-class-name", "airplane-extends", "airplane-vehicle-name", "airplane-class-open"), List.of("class", "Airplane", "extends", "Vehicle", "{"), "Airplaneの直接のスーパークラスにVehicleを指定する"),
+                                part("part-13", 13, "Airplaneのmoveをオーバーライドする", "@Override\npublic void move() {", List.of("airplane-override", "airplane-move-public-void", "airplane-move-name-declaration", "airplane-move-open"), List.of("@Override", "public void", "move()", "{"), "Vehicleのmove()に対してAirplane独自の実装を定義する"),
+                                part("part-14", 14, "飛行機独自の動作を表示する", "System.out.println(\"Flying in the sky\");\n}\n}", List.of("airplane-print-command", "flying-literal", "airplane-move-close", "airplane-class-close"), List.of("System.out.println", "\"Flying in the sky\"", "}", "}"), "飛行機が空を飛ぶ動作を表示する"));
         }
 
         private static CodeReadingPart part(

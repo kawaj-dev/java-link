@@ -49,12 +49,13 @@ class CodeReadingIndexControllerTest {
                         Map.entry("car-instance-reading", notStarted()),
                         Map.entry("constructor-program-reading", notStarted()),
                         Map.entry("encapsulation-program-reading", notStarted()),
-                        Map.entry("inheritance-program-reading", notStarted())
+                        Map.entry("inheritance-program-reading", notStarted()),
+                        Map.entry("override-program-reading", notStarted())
                 ));
     }
 
     @Test
-    void 目次にStage1から11を教材定義の順番で表示する() throws Exception {
+    void 目次にStage1から12を教材定義の順番で表示する() throws Exception {
         mockMvc.perform(get("/quiz/stages"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("code-reading-index"))
@@ -124,6 +125,12 @@ class CodeReadingIndexControllerTest {
                                 "Stage 11",
                                 "継承を使って電気自動車を作ろう",
                                 "Carを継承したElectricCarを作り、継承したメソッドとサブクラス独自のメソッドを学びます。",
+                                "未学習", "is-not-started", 0),
+                        new CodeReadingIndexController.StageIndexItem(
+                                "override-program-reading",
+                                "Stage 12",
+                                "オーバーライドを使って乗り物ごとの動作を変えよう",
+                                "Vehicleのmove()をCarとAirplaneでオーバーライドし、乗り物ごとに異なる動作を定義します。",
                                 "未学習", "is-not-started", 0)
                 )))
                 .andExpect(content().string(containsString("コードを左から読む")))
@@ -135,7 +142,7 @@ class CodeReadingIndexControllerTest {
         mockMvc.perform(get("/quiz/stages"))
                 .andExpect(status().isOk())
                 .andExpect(result -> assertEquals(
-                        11,
+                        12,
                         countOccurrences(
                                 result.getResponse().getContentAsString(),
                                 "class=\"code-reading-stage-card "
@@ -162,7 +169,9 @@ class CodeReadingIndexControllerTest {
                 .andExpect(content().string(containsString(
                         "href=\"/quiz?lessonId=encapsulation-program-reading\"")))
                 .andExpect(content().string(containsString(
-                        "href=\"/quiz?lessonId=inheritance-program-reading\"")));
+                        "href=\"/quiz?lessonId=inheritance-program-reading\"")))
+                .andExpect(content().string(containsString(
+                        "href=\"/quiz?lessonId=override-program-reading\"")));
     }
 
     @Test
@@ -181,7 +190,8 @@ class CodeReadingIndexControllerTest {
                         Map.entry("car-instance-reading", notStarted()),
                         Map.entry("constructor-program-reading", notStarted()),
                         Map.entry("encapsulation-program-reading", notStarted()),
-                        Map.entry("inheritance-program-reading", notStarted())
+                        Map.entry("inheritance-program-reading", notStarted()),
+                        Map.entry("override-program-reading", notStarted())
                 ));
 
         mockMvc.perform(get("/quiz/stages"))
