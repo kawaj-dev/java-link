@@ -230,4 +230,21 @@ class LearningProgressSyncServiceTest {
                 CodeReadingLessonCatalog.STAGE11_LESSON_ID
         );
     }
+
+    @Test
+    void Stage12リセットはStage12のLessonIdだけを削除Serviceへ渡す() {
+        UserAccount userAccount = new UserAccount();
+        when(authenticatedUserService.findAuthenticatedUser(session))
+                .thenReturn(Optional.of(userAccount));
+
+        learningProgressSyncService.resetIfAuthenticated(
+                session,
+                CodeReadingLessonCatalog.STAGE12_LESSON_ID
+        );
+
+        verify(learningProgressService).deleteProgress(
+                userAccount,
+                CodeReadingLessonCatalog.STAGE12_LESSON_ID
+        );
+    }
 }

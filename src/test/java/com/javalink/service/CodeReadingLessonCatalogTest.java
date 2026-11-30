@@ -20,6 +20,76 @@ class CodeReadingLessonCatalogTest {
             new CodeReadingLessonCatalog();
 
     @Test
+    void Stage12は14Part67Stepとオーバーライドのコードと実行結果を持つ() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE12_LESSON_ID);
+
+        assertEquals("Stage 12", definition.stageName());
+        assertEquals("オーバーライドを使って乗り物ごとの動作を変えよう", definition.learningGoal());
+        assertEquals(14, definition.parts().size());
+        assertEquals(67, definition.steps().size());
+        assertEquals(67, definition.steps().stream().map(step -> step.id()).distinct().count());
+        assertTrue(definition.parts().stream().allMatch(part -> part.stepIds().size() <= 7));
+        assertEquals(29, definition.completedCode().lines().count());
+        assertEquals("Driving on the road\nFlying in the sky", definition.consoleOutput());
+        assertTrue(definition.completedCode().contains("class Car extends Vehicle"));
+        assertTrue(definition.completedCode().contains("class Airplane extends Vehicle"));
+        assertTrue(definition.completedCode().contains("@Override"));
+    }
+
+    @Test
+    void Stage12の回路はPart境界で分かれ各表示グループが最大7要素である() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE12_LESSON_ID);
+        var circuitStepIds = definition.circuits().stream()
+                .flatMap(circuit -> circuit.stepIds().stream())
+                .toList();
+
+        assertTrue(definition.circuits().stream()
+                .allMatch(circuit -> circuit.stepIds().size() <= 7));
+        assertEquals(67, circuitStepIds.size());
+        assertEquals(67, circuitStepIds.stream().distinct().count());
+        assertEquals(5, definition.circuits().stream()
+                .filter(circuit -> circuit.id().equals("car-class"))
+                .findFirst().orElseThrow().stepIds().size());
+        assertEquals(4, definition.circuits().stream()
+                .filter(circuit -> circuit.id().equals("car-override-declaration"))
+                .findFirst().orElseThrow().stepIds().size());
+        assertEquals(5, definition.circuits().stream()
+                .filter(circuit -> circuit.id().equals("airplane-class"))
+                .findFirst().orElseThrow().stepIds().size());
+        assertEquals(4, definition.circuits().stream()
+                .filter(circuit -> circuit.id().equals("airplane-override-declaration"))
+                .findFirst().orElseThrow().stepIds().size());
+    }
+
+    @Test
+    void Stage12はオーバーライドとOverrideアノテーションを公式資料に基づき説明する() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE12_LESSON_ID);
+
+        assertTrue(allExplanationText(definition, "car-move-name-declaration")
+                .contains("親クラスの元のmove()を書き換えたり消したりするものではありません"));
+        assertTrue(allExplanationText(definition, "car-override")
+                .contains("@Override自体がオーバーライドを成立させるのではありません"));
+        assertTrue(allExplanationText(definition, "car-override")
+                .contains("コンパイラはエラーを報告"));
+        assertTrue(definition.getStep("car-override").explanationSections().stream()
+                .flatMap(section -> section.officialReferences().stream())
+                .allMatch(reference -> reference.version().equals("Java SE 17")));
+    }
+
+    @Test
+    void Stage12は既存の基礎構文Explanationを再利用する() {
+        var stage1 = catalog.getDefinition(CodeReadingLessonCatalog.STAGE1_LESSON_ID);
+        var stage12 = catalog.getDefinition(CodeReadingLessonCatalog.STAGE12_LESSON_ID);
+
+        assertSame(stage1.getStep("class-public").explanationSections(),
+                stage12.getStep("class-public").explanationSections());
+        assertSame(stage1.getStep("main-close").explanationSections(),
+                stage12.getStep("main-close").explanationSections());
+        assertSame(stage1.getStep("print-command").explanationSections(),
+                stage12.getStep("car-print-command").explanationSections());
+    }
+
+    @Test
     void Stage11は13Part67Stepと継承のコードと実行結果を持つ() {
         var definition = catalog.getDefinition(
                 CodeReadingLessonCatalog.STAGE11_LESSON_ID
@@ -724,7 +794,10 @@ class CodeReadingLessonCatalogTest {
         assertEquals(CodeReadingLessonCatalog.STAGE11_LESSON_ID,
                 catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE10_LESSON_ID)
                         .orElseThrow().lessonId());
-        assertTrue(catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE11_LESSON_ID).isEmpty());
+        assertEquals(CodeReadingLessonCatalog.STAGE12_LESSON_ID,
+                catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE11_LESSON_ID)
+                        .orElseThrow().lessonId());
+        assertTrue(catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE12_LESSON_ID).isEmpty());
     }
 
     @Test

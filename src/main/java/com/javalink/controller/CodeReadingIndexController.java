@@ -39,7 +39,9 @@ public class CodeReadingIndexController {
             Map.entry(CodeReadingLessonCatalog.STAGE10_LESSON_ID,
                     "privateフィールドとgetter・setterを使い、メソッドを通して車の色を取得・変更するコードを学びます。"),
             Map.entry(CodeReadingLessonCatalog.STAGE11_LESSON_ID,
-                    "Carを継承したElectricCarを作り、継承したメソッドとサブクラス独自のメソッドを学びます。")
+                    "Carを継承したElectricCarを作り、継承したメソッドとサブクラス独自のメソッドを学びます。"),
+            Map.entry(CodeReadingLessonCatalog.STAGE12_LESSON_ID,
+                    "Vehicleのmove()をCarとAirplaneでオーバーライドし、乗り物ごとに異なる動作を定義します。")
     );
 
     private final CodeReadingLessonCatalog lessonCatalog;
