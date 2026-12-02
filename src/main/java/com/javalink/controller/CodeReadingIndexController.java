@@ -41,7 +41,9 @@ public class CodeReadingIndexController {
             Map.entry(CodeReadingLessonCatalog.STAGE11_LESSON_ID,
                     "Carを継承したElectricCarを作り、継承したメソッドとサブクラス独自のメソッドを学びます。"),
             Map.entry(CodeReadingLessonCatalog.STAGE12_LESSON_ID,
-                    "Vehicleのmove()をCarとAirplaneでオーバーライドし、乗り物ごとに異なる動作を定義します。")
+                    "Vehicleのmove()をCarとAirplaneでオーバーライドし、乗り物ごとに異なる動作を定義します。"),
+            Map.entry(CodeReadingLessonCatalog.STAGE13_LESSON_ID,
+                    "共通のVehicle型からCarとAirplaneを扱い、実際のインスタンスに応じたmove()が実行される多態性を学びます。")
     );
 
     private final CodeReadingLessonCatalog lessonCatalog;

@@ -41,6 +41,7 @@ public class CodeReadingLessonCatalog {
         public static final String STAGE10_LESSON_ID = "encapsulation-program-reading";
         public static final String STAGE11_LESSON_ID = "inheritance-program-reading";
         public static final String STAGE12_LESSON_ID = "override-program-reading";
+        public static final String STAGE13_LESSON_ID = "polymorphism-program-reading";
         private static final String OFFICIAL_REFERENCES_TITLE =
                         "このページの技術的根拠：Javaの公式仕様・API";
         private static final String DISPLAY_AND_NEWLINE_CARD = "画面に表示して改行する";
@@ -96,9 +97,10 @@ public class CodeReadingLessonCatalog {
                                 stage2, stage4, stage8, stage9);
                 CodeReadingLessonDefinition stage11 = createStage11();
                 CodeReadingLessonDefinition stage12 = createStage12();
+                CodeReadingLessonDefinition stage13 = createStage13();
                 definitionsInOrder = List.of(
                                 stage1, stage2, stage3, stage4, stage5,
-                                stage6, stage7, stage8, stage9, stage10, stage11, stage12);
+                                stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13);
                 definitions = definitionsInOrder.stream().collect(Collectors.toUnmodifiableMap(
                                 CodeReadingLessonDefinition::lessonId,
                                 Function.identity()));
@@ -507,6 +509,49 @@ public class CodeReadingLessonCatalog {
                                 createStage12Steps(),
                                 createStage12Parts(),
                                 createStage12Circuits(),
+                                createStage12CodeLines(),
+                                "Driving on the road\nFlying in the sky");
+        }
+
+        private static CodeReadingLessonDefinition createStage13() {
+                return new CodeReadingLessonDefinition(
+                                STAGE13_LESSON_ID,
+                                "Stage 13",
+                                "多態性を使って乗り物を動かそう",
+                                """
+                                                public class Main {
+                                                    public static void main(String[] args) {
+                                                        Vehicle car = new Car();
+                                                        Vehicle airplane = new Airplane();
+
+                                                        car.move();
+                                                        airplane.move();
+                                                    }
+                                                }
+
+                                                class Vehicle {
+                                                    public void move() {
+                                                        System.out.println("Moving");
+                                                    }
+                                                }
+
+                                                class Car extends Vehicle {
+                                                    @Override
+                                                    public void move() {
+                                                        System.out.println("Driving on the road");
+                                                    }
+                                                }
+
+                                                class Airplane extends Vehicle {
+                                                    @Override
+                                                    public void move() {
+                                                        System.out.println("Flying in the sky");
+                                                    }
+                                                }
+                                                """,
+                                createStage13Steps(),
+                                createStage13Parts(),
+                                createStage13Circuits(),
                                 createStage12CodeLines(),
                                 "Driving on the road\nFlying in the sky");
         }
@@ -4546,6 +4591,71 @@ public class CodeReadingLessonCatalog {
                 return List.of(textSection("飛行機独自の移動", text("Airplaneでオーバーライドしたmove()が、Flying in the skyを表示します。")));
         }
 
+        private static List<CodeReadingStepDefinition> createStage13Steps() {
+                return createStage12Steps().stream()
+                                .map(step -> switch (step.id()) {
+                                        case "car-type" -> richStep(
+                                                        "car-type", 12, "Vehicle", "Vehicle",
+                                                        "superclass-reference-type",
+                                                        "Vehicle型の参照変数でCarを扱う",
+                                                        "スーパークラス型の参照変数",
+                                                        polymorphicReferenceExplanation("car", "Car"));
+                                        case "airplane-type" -> richStep(
+                                                        "airplane-type", 18, "Vehicle", "Vehicle",
+                                                        "superclass-reference-type",
+                                                        "Vehicle型の参照変数でAirplaneを扱う",
+                                                        "スーパークラス型の参照変数",
+                                                        polymorphicReferenceExplanation("airplane", "Airplane"));
+                                        case "car-move-call" -> richStep(
+                                                        "car-move-call", 25, "move()", "move()",
+                                                        "polymorphic-method-call",
+                                                        "実際のCarに応じたmoveを呼ぶ",
+                                                        "多態性（ポリモーフィズム）",
+                                                        polymorphicMoveCallExplanation("Car", "Driving on the road"));
+                                        case "airplane-move-call" -> richStep(
+                                                        "airplane-move-call", 28, "move()", "move()",
+                                                        "polymorphic-method-call",
+                                                        "実際のAirplaneに応じたmoveを呼ぶ",
+                                                        "多態性（ポリモーフィズム）",
+                                                        polymorphicMoveCallExplanation("Airplane", "Flying in the sky"));
+                                        default -> step;
+                                })
+                                .toList();
+        }
+
+        private static List<CodeReadingExplanationSection> polymorphicReferenceExplanation(
+                        String variableName, String instanceClass) {
+                return List.of(
+                                textSection("宣言された型と実際のインスタンス",
+                                                text("", variableName, "はVehicle型の参照変数です。"),
+                                                text("右辺のnew ", instanceClass, "()が生成するのは" + instanceClass + "クラスのインスタンスであり、Vehicleクラスのインスタンスに変化するわけではありません。")),
+                                textSection("なぜ代入できるのか",
+                                                text("Vehicleのサブクラスである", instanceClass, "の参照は、拡大参照変換によってVehicle型の変数に代入できます。"),
+                                                text("このように共通のVehicle型を通して異なるサブクラスのインスタンスを扱うことが、この教材で学ぶ多態性の土台です。")),
+                                officialReferencesSection(
+                                                OFFICIAL_REFERENCES_TITLE,
+                                                jls17Reference("§4.12.2", "Variables of Reference Type", "クラス型の変数がそのクラスまたはサブクラスのインスタンスへの参照を保持できることを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html#jls-4.12.2"),
+                                                jls17Reference("§5.1.5", "Widening Reference Conversion", "サブタイプからスーパータイプへの拡大参照変換を定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-5.html#jls-5.1.5"),
+                                                jls17Reference("§5.2", "Assignment Contexts", "代入文脈で拡大参照変換が使用できることを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-5.html#jls-5.2")));
+        }
+
+        private static List<CodeReadingExplanationSection> polymorphicMoveCallExplanation(
+                        String runTimeClass, String output) {
+                return List.of(
+                                textSection("コンパイル時の確認",
+                                                text("参照変数の宣言型はVehicleです。コンパイル時はVehicle型を検索し、move()を呼び出せるかを確認します。")),
+                                textSection("実行時のメソッド選択",
+                                                text("実行時には、参照先の実際のクラスである", runTimeClass, "からオーバーライドしたmove()を探します。"),
+                                                text("そのため、Vehicle型の参照変数から同じmove()を呼び出しても、", output, "が表示されます。")),
+                                textSection("多態性　polymorphism",
+                                                text("共通のVehicle型を通してCarやAirplaneを扱い、実際のインスタンスに応じたオーバーライド実装を呼び分ける性質を、この教材では多態性として学びます。")),
+                                officialReferencesSection(
+                                                OFFICIAL_REFERENCES_TITLE,
+                                                jls17Reference("§15.12.1", "Compile-Time Step 1: Determine Type to Search", "式名によるメソッド呼び出しで、変数の宣言型を検索対象とすることを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.12.1"),
+                                                jls17Reference("§15.12.4.4", "Locate Method to Invoke", "実行時の実際のクラスから動的にオーバーライドメソッドを探す手順を定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.12.4.4"),
+                                                jls17Reference("§8.4.8.1", "Overriding (by Instance Methods)", "サブクラスのインスタンスメソッドがスーパークラスのメソッドをオーバーライドする条件を定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.8.1")));
+        }
+
         private static List<CodeReadingCircuitDefinition> createStage12Circuits() {
                 return List.of(
                                 circuit("main-class", "public class Main {", List.of("class-public", "class-keyword", "class-name", "class-open"), List.of("public", "class", "Main", "{")),
@@ -4599,6 +4709,50 @@ public class CodeReadingLessonCatalog {
                                 part("part-12", 12, "AirplaneがVehicleを継承する", "class Airplane extends Vehicle {", List.of("airplane-class-keyword", "airplane-class-name", "airplane-extends", "airplane-vehicle-name", "airplane-class-open"), List.of("class", "Airplane", "extends", "Vehicle", "{"), "Airplaneの直接のスーパークラスにVehicleを指定する"),
                                 part("part-13", 13, "Airplaneのmoveをオーバーライドする", "@Override\npublic void move() {", List.of("airplane-override", "airplane-move-public-void", "airplane-move-name-declaration", "airplane-move-open"), List.of("@Override", "public void", "move()", "{"), "Vehicleのmove()に対してAirplane独自の実装を定義する"),
                                 part("part-14", 14, "飛行機独自の動作を表示する", "System.out.println(\"Flying in the sky\");\n}\n}", List.of("airplane-print-command", "flying-literal", "airplane-move-close", "airplane-class-close"), List.of("System.out.println", "\"Flying in the sky\"", "}", "}"), "飛行機が空を飛ぶ動作を表示する"));
+        }
+
+        private static List<CodeReadingPart> createStage13Parts() {
+                return createStage12Parts().stream()
+                                .map(part -> switch (part.id()) {
+                                        case "part-3" -> part("part-3", 3,
+                                                        "Vehicle型の参照変数でCarを参照する",
+                                                        "Vehicle car = new Car();",
+                                                        part.stepIds(),
+                                                        List.of("Vehicle", "car", "=", "new", "Car()", ";"),
+                                                        "Vehicle型のcarでCarインスタンスを参照する");
+                                        case "part-4" -> part("part-4", 4,
+                                                        "Vehicle型の参照変数でAirplaneを参照する",
+                                                        "Vehicle airplane = new Airplane();",
+                                                        part.stepIds(),
+                                                        List.of("Vehicle", "airplane", "=", "new", "Airplane()", ";"),
+                                                        "Vehicle型のairplaneでAirplaneインスタンスを参照する");
+                                        case "part-5" -> part("part-5", 5,
+                                                        "実際のCarに応じたmoveを呼び出す",
+                                                        part.targetCode(), part.stepIds(), part.displayTokens(),
+                                                        "Vehicle型を通してCarのmove()を呼び出す");
+                                        case "part-6" -> part("part-6", 6,
+                                                        "実際のAirplaneに応じたmoveを呼び出す",
+                                                        part.targetCode(), part.stepIds(), part.displayTokens(),
+                                                        "Vehicle型を通してAirplaneのmove()を呼び出し、Mainを閉じる");
+                                        default -> part;
+                                })
+                                .toList();
+        }
+
+        private static List<CodeReadingCircuitDefinition> createStage13Circuits() {
+                return createStage12Circuits().stream()
+                                .map(circuit -> switch (circuit.id()) {
+                                        case "car-creation" -> circuit(
+                                                        "car-creation", "Vehicle car = new Car();",
+                                                        circuit.stepIds(),
+                                                        List.of("Vehicle", "car", "=", "new", "Car()", ";"));
+                                        case "airplane-creation" -> circuit(
+                                                        "airplane-creation", "Vehicle airplane = new Airplane();",
+                                                        circuit.stepIds(),
+                                                        List.of("Vehicle", "airplane", "=", "new", "Airplane()", ";"));
+                                        default -> circuit;
+                                })
+                                .toList();
         }
 
         private static CodeReadingPart part(
