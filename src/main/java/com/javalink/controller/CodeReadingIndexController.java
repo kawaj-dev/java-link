@@ -43,7 +43,9 @@ public class CodeReadingIndexController {
             Map.entry(CodeReadingLessonCatalog.STAGE12_LESSON_ID,
                     "Vehicleのmove()をCarとAirplaneでオーバーライドし、乗り物ごとに異なる動作を定義します。"),
             Map.entry(CodeReadingLessonCatalog.STAGE13_LESSON_ID,
-                    "共通のVehicle型からCarとAirplaneを扱い、実際のインスタンスに応じたmove()が実行される多態性を学びます。")
+                    "共通のVehicle型からCarとAirplaneを扱い、実際のインスタンスに応じたmove()が実行される多態性を学びます。"),
+            Map.entry(CodeReadingLessonCatalog.STAGE14_LESSON_ID,
+                    "abstractで乗り物の共通ルールを宣言し、CarとAirplaneで具体的なmove()を実装する仕組みを学びます。")
     );
 
     private final CodeReadingLessonCatalog lessonCatalog;
