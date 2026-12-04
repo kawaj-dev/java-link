@@ -42,6 +42,7 @@ public class CodeReadingLessonCatalog {
         public static final String STAGE11_LESSON_ID = "inheritance-program-reading";
         public static final String STAGE12_LESSON_ID = "override-program-reading";
         public static final String STAGE13_LESSON_ID = "polymorphism-program-reading";
+        public static final String STAGE14_LESSON_ID = "abstract-class-program-reading";
         private static final String OFFICIAL_REFERENCES_TITLE =
                         "このページの技術的根拠：Javaの公式仕様・API";
         private static final String DISPLAY_AND_NEWLINE_CARD = "画面に表示して改行する";
@@ -98,9 +99,10 @@ public class CodeReadingLessonCatalog {
                 CodeReadingLessonDefinition stage11 = createStage11();
                 CodeReadingLessonDefinition stage12 = createStage12();
                 CodeReadingLessonDefinition stage13 = createStage13();
+                CodeReadingLessonDefinition stage14 = createStage14();
                 definitionsInOrder = List.of(
                                 stage1, stage2, stage3, stage4, stage5,
-                                stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13);
+                                stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13, stage14);
                 definitions = definitionsInOrder.stream().collect(Collectors.toUnmodifiableMap(
                                 CodeReadingLessonDefinition::lessonId,
                                 Function.identity()));
@@ -553,6 +555,47 @@ public class CodeReadingLessonCatalog {
                                 createStage13Parts(),
                                 createStage13Circuits(),
                                 createStage12CodeLines(),
+                                "Driving on the road\nFlying in the sky");
+        }
+
+        private static CodeReadingLessonDefinition createStage14() {
+                return new CodeReadingLessonDefinition(
+                                STAGE14_LESSON_ID,
+                                "Stage 14",
+                                "抽象クラスを使って乗り物の共通ルールを作ろう",
+                                """
+                                                public class Main {
+                                                    public static void main(String[] args) {
+                                                        Vehicle car = new Car();
+                                                        Vehicle airplane = new Airplane();
+
+                                                        car.move();
+                                                        airplane.move();
+                                                    }
+                                                }
+
+                                                abstract class Vehicle {
+                                                    public abstract void move();
+                                                }
+
+                                                class Car extends Vehicle {
+                                                    @Override
+                                                    public void move() {
+                                                        System.out.println("Driving on the road");
+                                                    }
+                                                }
+
+                                                class Airplane extends Vehicle {
+                                                    @Override
+                                                    public void move() {
+                                                        System.out.println("Flying in the sky");
+                                                    }
+                                                }
+                                                """,
+                                createStage14Steps(),
+                                createStage14Parts(),
+                                createStage14Circuits(),
+                                createStage14CodeLines(),
                                 "Driving on the road\nFlying in the sky");
         }
 
@@ -4753,6 +4796,179 @@ public class CodeReadingLessonCatalog {
                                         default -> circuit;
                                 })
                                 .toList();
+        }
+
+        private static List<CodeReadingStepDefinition> createStage14Steps() {
+                List<CodeReadingStepDefinition> steps = new ArrayList<>();
+                for (CodeReadingStepDefinition step : createStage13Steps()) {
+                        if (step.id().equals("vehicle-class-keyword")) {
+                                steps.add(richStep("vehicle-class-abstract", 32, "abstract", "abstract",
+                                                "abstract-class-modifier", "直接生成しない抽象クラスにする",
+                                                "abstractキーワード", abstractClassModifierExplanation()));
+                                steps.add(richStep("vehicle-class-keyword", 33, "class", "class",
+                                                "declare-class", CLASS_CARD, "クラスを作るキーワード",
+                                                CLASS_EXPLANATION));
+                                steps.add(richStep("vehicle-class-name", 34, "Vehicle", "Vehicle",
+                                                "abstract-superclass-name", "乗り物の共通ルールを表す抽象クラス",
+                                                "抽象クラス", abstractVehicleClassExplanation()));
+                                steps.add(richStep("vehicle-class-open", 35, "{", "{", "block-start",
+                                                BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION));
+                                steps.add(richStep("vehicle-move-public", 36, "public", "public", "accessible",
+                                                PUBLIC_CARD, "アクセス修飾子", PUBLIC_EXPLANATION));
+                                steps.add(richStep("vehicle-move-abstract", 37, "abstract", "abstract",
+                                                "abstract-method-modifier", "実装をサブクラスへ委ねる",
+                                                "抽象メソッド", abstractMethodModifierExplanation()));
+                                steps.add(richStep("vehicle-move-void", 38, "void", "void", "no-return-value",
+                                                VOID_CARD, "戻り値の型", VOID_EXPLANATION));
+                                steps.add(richStep("vehicle-move-name", 39, "move()", "move()",
+                                                "abstract-method-declaration", "乗り物に共通する動作を宣言する",
+                                                "抽象メソッドの宣言", abstractMoveDeclarationExplanation()));
+                                steps.add(richStep("vehicle-move-semicolon", 40, ";", ";",
+                                                "abstract-method-body", "実装がないことを示して宣言を終える",
+                                                "抽象メソッドのセミコロン", abstractMethodSemicolonExplanation()));
+                                steps.add(richStep("vehicle-class-close", 41, "}", "}", "close-class",
+                                                "Vehicleクラスを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION));
+                        } else if (!isStage13VehicleImplementationStep(step.id())
+                                        && !step.id().equals("vehicle-class-name")
+                                        && !step.id().equals("vehicle-class-open")
+                                        && !step.id().equals("vehicle-class-close")) {
+                                steps.add(step);
+                        }
+                }
+                return List.copyOf(steps);
+        }
+
+        private static boolean isStage13VehicleImplementationStep(String stepId) {
+                return List.of(
+                                "vehicle-move-public-void", "vehicle-move-name", "vehicle-move-open",
+                                "vehicle-print-command", "moving-literal", "vehicle-move-close")
+                                .contains(stepId);
+        }
+
+        private static List<CodeReadingExplanationSection> abstractClassModifierExplanation() {
+                return List.of(
+                                textSection("abstractをクラスに付ける意味",
+                                                text("abstractを付けたVehicleは、未完成として扱う抽象クラスです。new Vehicle()のように直接インスタンスを生成することはできません。"),
+                                                text("一方で、Vehicle型の参照変数は宣言でき、CarやAirplaneのような具象サブクラスのインスタンスを参照できます。")),
+                                textSection("抽象クラスに書けるもの",
+                                                text("抽象クラスには抽象メソッドだけでなく、実装を持つ通常のメソッド、フィールド、コンストラクタも定義できます。また、抽象メソッドを持たない抽象クラスも宣言できます。")),
+                                officialReferencesSection(OFFICIAL_REFERENCES_TITLE,
+                                                jls17Reference("§8.1.1.1", "abstract Classes",
+                                                                "抽象クラスの直接インスタンス化が禁止され、サブクラスから拡張できることを定めています。",
+                                                                "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.1.1.1"),
+                                                jls17Reference("§15.9.1", "Determining the Class Being Instantiated",
+                                                                "通常のクラスインスタンス生成式では、生成対象がabstractでないことを求めています。",
+                                                                "https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.9.1")));
+        }
+
+        private static List<CodeReadingExplanationSection> abstractVehicleClassExplanation() {
+                return List.of(
+                                textSection("Vehicleは共通ルールを表す抽象クラス",
+                                                text("Vehicleは直接生成する完成した乗り物ではなく、サブクラスに共通するmove()の宣言をまとめる抽象クラスです。"),
+                                                text("この教材ではCarとAirplaneがVehicleを継承し、それぞれ具体的なmove()を実装します。")),
+                                textSection("参照変数の型として使える",
+                                                text("抽象クラスを直接newすることはできませんが、Vehicle car = new Car();のようにVehicle型の変数で具象サブクラスの参照を保持できます。")),
+                                officialReferencesSection(OFFICIAL_REFERENCES_TITLE,
+                                                jls17Reference("§8.1.1.1", "abstract Classes",
+                                                                "抽象クラスと具象サブクラス、および抽象クラス型の変数にサブクラスの参照を代入する例を示しています。",
+                                                                "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.1.1.1"),
+                                                jls17Reference("§4.12.2", "Variables of Reference Type",
+                                                                "クラス型の変数がそのクラスまたはサブクラスのインスタンスへの参照を保持できることを定めています。",
+                                                                "https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html#jls-4.12.2")));
+        }
+
+        private static List<CodeReadingExplanationSection> abstractMethodModifierExplanation() {
+                return List.of(
+                                textSection("abstractをメソッドに付ける意味",
+                                                text("abstractを付けたmove()は、シグネチャを宣言しますが、Vehicle自身では処理内容を実装しない抽象メソッドです。"),
+                                                text("具象クラスであるCarとAirplaneは、継承したmove()に具体的な処理を実装する必要があります。サブクラス自体もabstractなら、さらに後のサブクラスへ実装を委ねられます。")),
+                                textSection("@Overrideとの違い",
+                                                text("abstractは実装を持たないメソッドを宣言する修飾子です。@Overrideはオーバーライドの条件をコンパイラに確認させるアノテーションであり、役割が異なります。")),
+                                officialReferencesSection(OFFICIAL_REFERENCES_TITLE,
+                                                jls17Reference("§8.4.3.1", "abstract Methods",
+                                                                "抽象メソッドが実装を提供せず、非abstractのサブクラスが実装を提供する必要があることを定めています。",
+                                                                "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.3.1")));
+        }
+
+        private static List<CodeReadingExplanationSection> abstractMoveDeclarationExplanation() {
+                return List.of(
+                                textSection("move()という共通ルール",
+                                                text("Vehicleはmove()というメソッドを持つことだけを宣言し、具体的な動作はCarとAirplaneに任せます。"),
+                                                text("そのためVehicle型でmove()を確認でき、実行時には実際のインスタンスに応じたオーバーライド実装が選ばれます。")),
+                                officialReferencesSection(OFFICIAL_REFERENCES_TITLE,
+                                                jls17Reference("§8.4.3.1", "abstract Methods",
+                                                                "抽象メソッド宣言がメソッドのシグネチャなどを示し、実装は提供しないことを定めています。",
+                                                                "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.3.1"),
+                                                jls17Reference("§15.12.4.4", "Locate Method to Invoke",
+                                                                "実行時のクラスからオーバーライドされたメソッドを探す手順を定めています。",
+                                                                "https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.12.4.4")));
+        }
+
+        private static List<CodeReadingExplanationSection> abstractMethodSemicolonExplanation() {
+                return List.of(
+                                textSection("なぜ波括弧ではなくセミコロンなのか",
+                                                text("抽象メソッドには実装するコードブロックがありません。メソッド本体の代わりにセミコロンを書き、宣言を終えます。"),
+                                                text("空の処理を実装する{ }とは意味が異なり、abstractメソッドに波括弧の本体を書くことはできません。")),
+                                officialReferencesSection(OFFICIAL_REFERENCES_TITLE,
+                                                jls17Reference("§8.4.7", "Method Body",
+                                                                "メソッド本体がコードブロックまたはセミコロンであり、abstractメソッドではセミコロンにすることを定めています。",
+                                                                "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.7")));
+        }
+
+        private static List<CodeReadingPart> createStage14Parts() {
+                return createStage13Parts().stream()
+                                .map(part -> switch (part.id()) {
+                                        case "part-7" -> part("part-7", 7,
+                                                        "Vehicle抽象クラスを宣言する",
+                                                        "abstract class Vehicle {",
+                                                        List.of("vehicle-class-abstract", "vehicle-class-keyword",
+                                                                        "vehicle-class-name", "vehicle-class-open"),
+                                                        List.of("abstract", "class", "Vehicle", "{"),
+                                                        "直接生成せず共通ルールを表すVehicle抽象クラスを宣言する");
+                                        case "part-8" -> part("part-8", 8,
+                                                        "Vehicleの抽象メソッドを宣言する",
+                                                        "public abstract void move();\n}",
+                                                        List.of("vehicle-move-public", "vehicle-move-abstract",
+                                                                        "vehicle-move-void", "vehicle-move-name",
+                                                                        "vehicle-move-semicolon", "vehicle-class-close"),
+                                                        List.of("public", "abstract", "void", "move()", ";", "}"),
+                                                        "move()の具体的な実装を具象サブクラスへ委ねる");
+                                        default -> part;
+                                })
+                                .toList();
+        }
+
+        private static List<CodeReadingCircuitDefinition> createStage14Circuits() {
+                return createStage13Circuits().stream()
+                                .map(circuit -> switch (circuit.id()) {
+                                        case "vehicle-class" -> circuit("vehicle-class",
+                                                        "abstract class Vehicle {",
+                                                        List.of("vehicle-class-abstract", "vehicle-class-keyword",
+                                                                        "vehicle-class-name", "vehicle-class-open"),
+                                                        List.of("abstract", "class", "Vehicle", "{"));
+                                        case "vehicle-move" -> circuit("vehicle-move",
+                                                        "public abstract void move(); とVehicleの終了",
+                                                        List.of("vehicle-move-public", "vehicle-move-abstract",
+                                                                        "vehicle-move-void", "vehicle-move-name",
+                                                                        "vehicle-move-semicolon", "vehicle-class-close"),
+                                                        List.of("public", "abstract", "void", "move()", ";", "}"));
+                                        default -> circuit;
+                                })
+                                .toList();
+        }
+
+        private static Map<String, List<CodeReadingCodeLineDefinition>> createStage14CodeLines() {
+                Map<String, List<CodeReadingCodeLineDefinition>> codeLines =
+                                new java.util.LinkedHashMap<>(createStage12CodeLines());
+                codeLines.put("part-7", List.of(line(List.of(
+                                "vehicle-class-abstract", "vehicle-class-keyword",
+                                "vehicle-class-name", "vehicle-class-open"), "", "")));
+                codeLines.put("part-8", List.of(
+                                line(List.of("vehicle-move-public", "vehicle-move-abstract",
+                                                "vehicle-move-void", "vehicle-move-name",
+                                                "vehicle-move-semicolon"), "", ""),
+                                line(List.of("vehicle-class-close"), "", "")));
+                return Map.copyOf(codeLines);
         }
 
         private static CodeReadingPart part(

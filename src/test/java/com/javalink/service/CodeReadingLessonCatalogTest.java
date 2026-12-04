@@ -20,6 +20,74 @@ class CodeReadingLessonCatalogTest {
             new CodeReadingLessonCatalog();
 
     @Test
+    void Stage14は14Part67Stepと抽象クラスのコードと実行結果を持つ() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE14_LESSON_ID);
+
+        assertEquals("Stage 14", definition.stageName());
+        assertEquals("抽象クラスを使って乗り物の共通ルールを作ろう", definition.learningGoal());
+        assertEquals(14, definition.parts().size());
+        assertEquals(67, definition.steps().size());
+        assertEquals(67, definition.steps().stream().map(step -> step.id()).distinct().count());
+        assertTrue(definition.parts().stream().allMatch(part -> part.stepIds().size() <= 7));
+        assertEquals(27, definition.completedCode().lines().count());
+        assertTrue(definition.completedCode().contains("abstract class Vehicle {"));
+        assertTrue(definition.completedCode().contains("public abstract void move();"));
+        assertFalse(definition.completedCode().contains("System.out.println(\"Moving\")"));
+        assertEquals("Driving on the road\nFlying in the sky", definition.consoleOutput());
+    }
+
+    @Test
+    void Stage14の回路はPart境界で分かれ全67Stepが最大7要素のグループに含まれる() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE14_LESSON_ID);
+        var circuitStepIds = definition.circuits().stream()
+                .flatMap(circuit -> circuit.stepIds().stream())
+                .toList();
+
+        assertTrue(definition.circuits().stream()
+                .allMatch(circuit -> circuit.stepIds().size() <= 7));
+        assertEquals(67, circuitStepIds.size());
+        assertEquals(67, circuitStepIds.stream().distinct().count());
+        assertEquals(Set.copyOf(definition.steps().stream().map(step -> step.id()).toList()),
+                Set.copyOf(circuitStepIds));
+    }
+
+    @Test
+    void Stage14は抽象クラスと抽象メソッドをJavaSE17公式資料に基づき説明する() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE14_LESSON_ID);
+
+        assertTrue(allExplanationText(definition, "vehicle-class-abstract")
+                .contains("直接インスタンスを生成することはできません"));
+        assertTrue(allExplanationText(definition, "vehicle-move-abstract")
+                .contains("サブクラス自体もabstractなら"));
+        assertTrue(allExplanationText(definition, "vehicle-move-semicolon")
+                .contains("メソッド本体の代わりにセミコロン"));
+        assertTrue(definition.getStep("vehicle-class-abstract").explanationSections().stream()
+                .flatMap(section -> section.officialReferences().stream())
+                .anyMatch(reference -> reference.uri().toString().contains("jls-8.1.1.1")));
+        assertTrue(definition.getStep("vehicle-move-abstract").explanationSections().stream()
+                .flatMap(section -> section.officialReferences().stream())
+                .anyMatch(reference -> reference.uri().toString().contains("jls-8.4.3.1")));
+        assertTrue(definition.getStep("vehicle-move-semicolon").explanationSections().stream()
+                .flatMap(section -> section.officialReferences().stream())
+                .anyMatch(reference -> reference.uri().toString().contains("jls-8.4.7")));
+    }
+
+    @Test
+    void Stage14はVehicle部分以外のStage13Explanationを再利用する() {
+        var stage13 = catalog.getDefinition(CodeReadingLessonCatalog.STAGE13_LESSON_ID);
+        var stage14 = catalog.getDefinition(CodeReadingLessonCatalog.STAGE14_LESSON_ID);
+
+        assertSame(stage13.getStep("class-public").explanationSections(),
+                stage14.getStep("class-public").explanationSections());
+        assertEquals(stage13.getStep("car-type").explanationSections(),
+                stage14.getStep("car-type").explanationSections());
+        assertEquals(stage13.getStep("car-override").explanationSections(),
+                stage14.getStep("car-override").explanationSections());
+        assertSame(stage13.getStep("airplane-print-command").explanationSections(),
+                stage14.getStep("airplane-print-command").explanationSections());
+    }
+
+    @Test
     void Stage13は14Part67Stepと多態性のコードと実行結果を持つ() {
         var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE13_LESSON_ID);
 
@@ -833,7 +901,7 @@ class CodeReadingLessonCatalogTest {
     }
 
     @Test
-    void Stage3からStage10まで順に遷移しStage10の次は存在しない() {
+    void Stage3からStage14まで順に遷移しStage14の次は存在しない() {
         assertEquals(CodeReadingLessonCatalog.STAGE4_LESSON_ID,
                 catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE3_LESSON_ID)
                         .orElseThrow().lessonId());
@@ -864,7 +932,10 @@ class CodeReadingLessonCatalogTest {
         assertEquals(CodeReadingLessonCatalog.STAGE13_LESSON_ID,
                 catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE12_LESSON_ID)
                         .orElseThrow().lessonId());
-        assertTrue(catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE13_LESSON_ID).isEmpty());
+        assertEquals(CodeReadingLessonCatalog.STAGE14_LESSON_ID,
+                catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE13_LESSON_ID)
+                        .orElseThrow().lessonId());
+        assertTrue(catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE14_LESSON_ID).isEmpty());
     }
 
     @Test
