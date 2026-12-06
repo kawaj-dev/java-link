@@ -20,6 +20,73 @@ class CodeReadingLessonCatalogTest {
             new CodeReadingLessonCatalog();
 
     @Test
+    void Stage15は14Part64Stepとインターフェースのコードと実行結果を持つ() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE15_LESSON_ID);
+
+        assertEquals("Stage 15", definition.stageName());
+        assertEquals("インターフェースを使って乗り物の共通ルールを定めよう", definition.learningGoal());
+        assertEquals(14, definition.parts().size());
+        assertEquals(64, definition.steps().size());
+        assertEquals(64, definition.steps().stream().map(step -> step.id()).distinct().count());
+        assertTrue(definition.parts().stream().allMatch(part -> part.stepIds().size() <= 7));
+        assertEquals(27, definition.completedCode().lines().count());
+        assertTrue(definition.completedCode().contains("interface Vehicle {"));
+        assertTrue(definition.completedCode().contains("void move();"));
+        assertTrue(definition.completedCode().contains("class Car implements Vehicle {"));
+        assertTrue(definition.completedCode().contains("class Airplane implements Vehicle {"));
+        assertFalse(definition.completedCode().contains("abstract class Vehicle"));
+        assertEquals("Driving on the road\nFlying in the sky", definition.consoleOutput());
+    }
+
+    @Test
+    void Stage15の回路は全64Stepを最大7要素のグループに含む() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE15_LESSON_ID);
+        var circuitStepIds = definition.circuits().stream()
+                .flatMap(circuit -> circuit.stepIds().stream())
+                .toList();
+
+        assertTrue(definition.circuits().stream()
+                .allMatch(circuit -> circuit.stepIds().size() <= 7));
+        assertEquals(64, circuitStepIds.size());
+        assertEquals(64, circuitStepIds.stream().distinct().count());
+        assertEquals(Set.copyOf(definition.steps().stream().map(step -> step.id()).toList()),
+                Set.copyOf(circuitStepIds));
+    }
+
+    @Test
+    void Stage15はinterfaceとimplementsをJavaSE17公式資料に基づき説明する() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE15_LESSON_ID);
+
+        assertTrue(allExplanationText(definition, "vehicle-interface-keyword")
+                .contains("直接インスタンスを生成することはできません"));
+        assertTrue(allExplanationText(definition, "vehicle-move-name")
+                .contains("暗黙にpublic abstract"));
+        assertTrue(allExplanationText(definition, "car-implements")
+                .contains("implementsの後"));
+        assertTrue(definition.getStep("vehicle-interface-keyword").explanationSections().stream()
+                .flatMap(section -> section.officialReferences().stream())
+                .anyMatch(reference -> reference.uri().toString().contains("jls-9.1")));
+        assertTrue(definition.getStep("car-implements").explanationSections().stream()
+                .flatMap(section -> section.officialReferences().stream())
+                .anyMatch(reference -> reference.uri().toString().contains("jls-8.1.5")));
+    }
+
+    @Test
+    void Stage15は共通Explanationを再利用しインターフェース固有Explanationを分離する() {
+        var stage14 = catalog.getDefinition(CodeReadingLessonCatalog.STAGE14_LESSON_ID);
+        var stage15 = catalog.getDefinition(CodeReadingLessonCatalog.STAGE15_LESSON_ID);
+
+        assertSame(stage14.getStep("class-public").explanationSections(),
+                stage15.getStep("class-public").explanationSections());
+        assertEquals(stage14.getStep("car-override").explanationSections(),
+                stage15.getStep("car-override").explanationSections());
+        assertSame(stage14.getStep("airplane-print-command").explanationSections(),
+                stage15.getStep("airplane-print-command").explanationSections());
+        assertFalse(stage15.getStep("car-type").explanationSections()
+                .equals(stage14.getStep("car-type").explanationSections()));
+    }
+
+    @Test
     void Stage14は14Part67Stepと抽象クラスのコードと実行結果を持つ() {
         var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE14_LESSON_ID);
 
@@ -901,7 +968,7 @@ class CodeReadingLessonCatalogTest {
     }
 
     @Test
-    void Stage3からStage14まで順に遷移しStage14の次は存在しない() {
+    void Stage3からStage15まで順に遷移しStage15の次は存在しない() {
         assertEquals(CodeReadingLessonCatalog.STAGE4_LESSON_ID,
                 catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE3_LESSON_ID)
                         .orElseThrow().lessonId());
@@ -935,7 +1002,10 @@ class CodeReadingLessonCatalogTest {
         assertEquals(CodeReadingLessonCatalog.STAGE14_LESSON_ID,
                 catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE13_LESSON_ID)
                         .orElseThrow().lessonId());
-        assertTrue(catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE14_LESSON_ID).isEmpty());
+        assertEquals(CodeReadingLessonCatalog.STAGE15_LESSON_ID,
+                catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE14_LESSON_ID)
+                        .orElseThrow().lessonId());
+        assertTrue(catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE15_LESSON_ID).isEmpty());
     }
 
     @Test
