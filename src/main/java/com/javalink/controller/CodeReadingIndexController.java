@@ -45,7 +45,9 @@ public class CodeReadingIndexController {
             Map.entry(CodeReadingLessonCatalog.STAGE13_LESSON_ID,
                     "共通のVehicle型からCarとAirplaneを扱い、実際のインスタンスに応じたmove()が実行される多態性を学びます。"),
             Map.entry(CodeReadingLessonCatalog.STAGE14_LESSON_ID,
-                    "abstractで乗り物の共通ルールを宣言し、CarとAirplaneで具体的なmove()を実装する仕組みを学びます。")
+                    "abstractで乗り物の共通ルールを宣言し、CarとAirplaneで具体的なmove()を実装する仕組みを学びます。"),
+            Map.entry(CodeReadingLessonCatalog.STAGE15_LESSON_ID,
+                    "interfaceで共通ルールを宣言し、CarとAirplaneがimplementsでmove()を実装する仕組みを学びます。")
     );
 
     private final CodeReadingLessonCatalog lessonCatalog;
