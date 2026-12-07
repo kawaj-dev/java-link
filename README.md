@@ -168,6 +168,7 @@ Javaコードを左から順番に読み進めながら、それぞれの部分�
 - ✅ Stage 12 オーバーライドを使って乗り物ごとの動作を変えよう
 - ✅ Stage 13 多態性を使って乗り物を動かそう
 - ✅ Stage 14 抽象クラスを使って乗り物の共通ルールを作ろう
+- ✅ Stage 15 インターフェースを使って乗り物の共通ルールを定めよう
 
 Stage 4では、`if`・`else`による条件分岐と、`String.equals()`による文字列の内容比較を学びます。9 Part・33 Stepで構成し、クラス宣言から最後の閉じ波括弧まで、完成コードを省略せず左から順番に確認できます。
 
@@ -185,9 +186,11 @@ Stage 13では、共通の`Vehicle`型の参照変数から`Car`と`Airplane`の
 
 Stage 14では、クラス宣言とメソッド宣言の`abstract`、抽象クラス型の参照変数、抽象メソッドをセミコロンで宣言し、具象サブクラスで実装する流れを学びます。Stage 13から57 Stepを変更せず再利用し、Vehicle部分の10 Stepを再構成した14 Part・67 Step・27行の教材です。lessonIdは`abstract-class-program-reading`で、Stage 13のSUMMARYから移動できます。実行結果は`Driving on the road`と`Flying in the sky`をそれぞれ改行して表示します。
 
-学習目次ではStageごとの学習状況と進捗率を確認できます。Stage 1〜14のINTRO画面では、完成コードの行をマウスまたはキーボードで選択し、対応するPartへ移動できます。移動しても学習済みStepと💡の点灯状態は保持されます。
+Stage 15では、`interface`による共通ルールの宣言、インターフェース型の参照変数、`void move();`が暗黙に`public abstract`となることを学びます。`Vehicle`インターフェースを`Car`と`Airplane`が`implements`で実装し、`extends`との役割の違い、`@Override`による検査、実際のインスタンスに応じた`move()`の実行を確認する14 Part・64 Step・27行の教材です。lessonIdは`interface-program-reading`で、Stage 14のSUMMARYから移動できます。Stage 15のSUMMARYには未実装のStage 16へのリンクを表示しません。実行結果は`Driving on the road`と`Flying in the sky`をそれぞれ改行して表示します。
 
-学習画面の「Javaことば図鑑」では、`class`、フィールド、メソッド、`public`、`static`、`void`、`main`、`String[]`、`args`、`private`、getter、setter、継承、`extends`、スーパークラス、サブクラス、`super`、オーバーライド、`@Override`、アノテーション、多態性（ポリモーフィズム）、`abstract`／抽象クラス、抽象メソッドなどの用語を検索し、説明とJava公式資料へのリンクを確認できます。
+学習目次ではStageごとの学習状況と進捗率を確認できます。Stage 1〜15のINTRO画面では、完成コードの行をマウスまたはキーボードで選択し、対応するPartへ移動できます。移動しても学習済みStepと💡の点灯状態は保持されます。
+
+学習画面の「Javaことば図鑑」では、`class`、フィールド、メソッド、`public`、`static`、`void`、`main`、`String[]`、`args`、`private`、getter、setter、継承、`extends`、スーパークラス、サブクラス、`super`、オーバーライド、`@Override`、アノテーション、多態性（ポリモーフィズム）、`abstract`／抽象クラス、抽象メソッド、`interface`／インターフェース、`implements`などの用語を検索し、説明とJava公式資料へのリンクを確認できます。
 
 ## DB・ログイン・学習進捗の保存・復元
 
@@ -335,7 +338,7 @@ Java Linkでは、学習の進行や画面表示を実現するために、次�
   回答結果に応じた電球の点灯、説明・進捗表示の更新、次のStepの有効化に加え、SUMMARY画面ではコンパイルから固定の実行結果表示までの流れを学習用シミュレーションとして視覚的に表現しています。教材コード自体のコンパイル・実行は行いません。
 
 * **コード行からのPartジャンプ機能**  
-  Stage 1〜14のINTRO画面でコード行と学習Partを対応付け、選択した行から該当Partの先頭Stepへ移動できます。マウス・Tab・Enter・Spaceによる操作に対応し、学習済みStepや💡の点灯状態を保持したまま移動できます。
+  Stage 1〜15のINTRO画面でコード行と学習Partを対応付け、選択した行から該当Partの先頭Stepへ移動できます。マウス・Tab・Enter・Spaceによる操作に対応し、学習済みStepや💡の点灯状態を保持したまま移動できます。
 
 * **Stage別の学習状況と進捗率の表示**
   学習目次で各Stageの未学習・学習中・学習完了の状態と、完了済みStepに基づく進捗率を確認できます。
@@ -361,17 +364,17 @@ Java Linkでは、学習の進行や画面表示を実現するために、次�
 
 教材定義、学習フロー、画面遷移、INTRO画面のPartジャンプ、学習進捗の保存・復元・リセット、ユーザー登録・ログイン、SUMMARY画面などを対象に、Controller・Service・Repositoryのテストを実装しています。Repositoryと永続化のテストにはH2を使用し、PostgreSQLの実データへ影響を与えずに検証できる構成としています。
 
-PR #91のStage 14実装時に確認済みのテスト実績は次のとおりです。H2のインメモリDBと`ddl-auto=create-drop`を明示して実行し、PostgreSQLへの接続や実DBデータの変更は行っていません。起動中アプリによる`target`のファイルロックを避けるため、最終ソースとのSHA-256不一致が0件であることを確認した検証用コピーを使用しています。今回のREADME更新に伴って再実行した結果ではありません。
+PR #93のStage 15実装時に確認済みのテスト実績は次のとおりです。H2のインメモリDBと`ddl-auto=create-drop`を明示して実行し、PostgreSQLへの接続や実DBデータの変更は行っていません。起動中アプリによる`target`のファイルロックを避けるため、最終ソースとのSHA-256不一致が0件であることを確認した検証用コピーを使用しています。今回のREADME更新に伴って再実行した結果ではありません。
 
-- Tests run: 332
-- Successful: 332
+- Tests run: 340
+- Successful: 340
 - Failures: 0
 - Errors: 0
 - Skipped: 0
 - BUILD SUCCESS
 - 終了コード: 0
 
-Stage 14の関連テストも170件すべて成功し、`BUILD SUCCESS`を確認しています。実装時の`git diff --check`は成功し、実ブラウザでのUI確認も完了しています。
+全340件のテストで`BUILD SUCCESS`を確認しています。実装時のSHA-256不一致は0件、`git diff --check`は成功し、実ブラウザでのUI確認も完了しています。
 
 ---
 
