@@ -47,7 +47,9 @@ public class CodeReadingIndexController {
             Map.entry(CodeReadingLessonCatalog.STAGE14_LESSON_ID,
                     "abstractで乗り物の共通ルールを宣言し、CarとAirplaneで具体的なmove()を実装する仕組みを学びます。"),
             Map.entry(CodeReadingLessonCatalog.STAGE15_LESSON_ID,
-                    "interfaceで共通ルールを宣言し、CarとAirplaneがimplementsでmove()を実装する仕組みを学びます。")
+                    "interfaceで共通ルールを宣言し、CarとAirplaneがimplementsでmove()を実装する仕組みを学びます。"),
+            Map.entry(CodeReadingLessonCatalog.STAGE16_LESSON_ID,
+                    "try・catchで整数の0除算による例外に対応し、処理を継続する流れを学びます。")
     );
 
     private final CodeReadingLessonCatalog lessonCatalog;

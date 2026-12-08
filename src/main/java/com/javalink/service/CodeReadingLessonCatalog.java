@@ -44,6 +44,7 @@ public class CodeReadingLessonCatalog {
         public static final String STAGE13_LESSON_ID = "polymorphism-program-reading";
         public static final String STAGE14_LESSON_ID = "abstract-class-program-reading";
         public static final String STAGE15_LESSON_ID = "interface-program-reading";
+        public static final String STAGE16_LESSON_ID = "exception-program-reading";
         private static final String OFFICIAL_REFERENCES_TITLE =
                         "このページの技術的根拠：Javaの公式仕様・API";
         private static final String DISPLAY_AND_NEWLINE_CARD = "画面に表示して改行する";
@@ -102,10 +103,11 @@ public class CodeReadingLessonCatalog {
                 CodeReadingLessonDefinition stage13 = createStage13();
                 CodeReadingLessonDefinition stage14 = createStage14();
                 CodeReadingLessonDefinition stage15 = createStage15();
+                CodeReadingLessonDefinition stage16 = createStage16();
                 definitionsInOrder = List.of(
                                 stage1, stage2, stage3, stage4, stage5,
                                 stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13, stage14,
-                                stage15);
+                                stage15, stage16);
                 definitions = definitionsInOrder.stream().collect(Collectors.toUnmodifiableMap(
                                 CodeReadingLessonDefinition::lessonId,
                                 Function.identity()));
@@ -641,6 +643,34 @@ public class CodeReadingLessonCatalog {
                                 createStage15Circuits(),
                                 createStage15CodeLines(),
                                 "Driving on the road\nFlying in the sky");
+        }
+
+        private static CodeReadingLessonDefinition createStage16() {
+                return new CodeReadingLessonDefinition(
+                                STAGE16_LESSON_ID,
+                                "Stage 16",
+                                "例外処理を使ってエラーに対応しよう",
+                                """
+                                                public class Main {
+                                                    public static void main(String[] args) {
+                                                        int a = 10;
+                                                        int b = 0;
+
+                                                        try {
+                                                            int result = a / b;
+                                                            System.out.println(result);
+                                                        } catch (ArithmeticException e) {
+                                                            System.out.println("Cannot divide by zero");
+                                                        }
+                                                        System.out.println("Finished");
+                                                    }
+                                                }
+                                                """,
+                                createStage16Steps(),
+                                createStage16Parts(),
+                                createStage16Circuits(),
+                                createStage16CodeLines(),
+                                "Cannot divide by zero\nFinished");
         }
 
         private static List<CodeReadingStepDefinition> createStage1Steps() {
@@ -5313,6 +5343,141 @@ public class CodeReadingLessonCatalog {
                                 Map.entry("part-12", List.of(line(List.of("airplane-class-keyword", "airplane-class-name", "airplane-implements", "airplane-vehicle-name", "airplane-class-open"), "", ""))),
                                 Map.entry("part-13", List.of(line(List.of("airplane-override"), "", ""), line(List.of("airplane-move-public-void", "airplane-move-name-declaration", "airplane-move-open"), "", ""))),
                                 Map.entry("part-14", List.of(new CodeReadingCodeLineDefinition(List.of(token("airplane-print-command"), new CodeReadingCodeTokenDefinition("flying-literal", "(", ");")), "", ""), line(List.of("airplane-move-close"), "", ""), line(List.of("airplane-class-close"), "", ""))));
+        }
+
+        private static List<CodeReadingStepDefinition> createStage16Steps() {
+                return List.of(
+                                richStep("class-public", 1, "public", "public", "accessible", PUBLIC_CARD, "アクセス修飾子", PUBLIC_EXPLANATION),
+                                richStep("class-keyword", 2, "class", "class", "declare-class", CLASS_CARD, "クラスを作るキーワード", CLASS_EXPLANATION),
+                                richStep("class-name", 3, "Main", "Main", "main-class-name", CLASS_NAME_CARD, "クラス名", CLASS_NAME_EXPLANATION),
+                                richStep("class-open", 4, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("main-public", 5, "public", "public", "accessible", PUBLIC_CARD, "アクセス修飾子", PUBLIC_EXPLANATION),
+                                richStep("main-static", 6, "static", "static", "without-instance", STATIC_CARD, "staticキーワード", STATIC_EXPLANATION),
+                                richStep("main-void", 7, "void", "void", "no-return", VOID_CARD, "戻り値の型", VOID_EXPLANATION),
+                                richStep("main-name", 8, "main", "main", "program-entry", MAIN_CARD, "mainメソッド", MAIN_EXPLANATION),
+                                richStep("main-string-array", 9, "String[]", "String[]", "multiple-strings", STRING_ARRAY_CARD, "文字列の配列型", STRING_ARRAY_EXPLANATION),
+                                richStep("main-args", 10, "args", "args", "argument-variable", ARGS_CARD, "引数を受け取る変数", ARGS_EXPLANATION),
+                                richStep("main-open", 11, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("a-int", 12, "int", "int", "integer-type", "整数を扱うデータ型", "int型", integerTypeExplanation()),
+                                richStep("a-name", 13, "a", "a", "variable-name", "変数の名前", "変数名", variableNameExplanation("a")),
+                                richStep("a-assignment", 14, "=", "=", "assignment", "右側の値を左側に入れる", "代入演算子", assignmentExplanation()),
+                                richStep("a-literal", 15, "10", "10", "integer-value", "整数の値", "整数リテラル", integerLiteralExplanation()),
+                                richStep("a-semicolon", 16, ";", ";", "command-end", "文の終わり", "セミコロン", SEMICOLON_EXPLANATION),
+                                richStep("b-int", 17, "int", "int", "integer-type", "整数を扱うデータ型", "int型", integerTypeExplanation()),
+                                richStep("b-name", 18, "b", "b", "variable-name", "変数の名前", "変数名", variableNameExplanation("b")),
+                                richStep("b-assignment", 19, "=", "=", "assignment", "右側の値を左側に入れる", "代入演算子", assignmentExplanation()),
+                                richStep("b-literal", 20, "0", "0", "integer-value", "整数の値", "整数リテラル", integerLiteralExplanation()),
+                                richStep("b-semicolon", 21, ";", ";", "command-end", "文の終わり", "セミコロン", SEMICOLON_EXPLANATION),
+                                richStep("try-keyword", 22, "try", "try", "try-statement", "例外が起こる可能性がある処理を囲む", "try", tryExplanation()),
+                                richStep("try-open", 23, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("result-int", 24, "int", "int", "integer-type", "整数を扱うデータ型", "int型", integerTypeExplanation()),
+                                richStep("result-name", 25, "result", "result", "variable-name", "計算結果を受け取る変数", "変数名", variableNameExplanation("result")),
+                                richStep("result-assignment", 26, "=", "=", "assignment", "右側の値を左側に入れる", "代入演算子", assignmentExplanation()),
+                                richStep("division-left", 27, "a", "a", "use-variable-value", VARIABLE_VALUE_USE_CARD, "変数の値", variableValueExplanation("a")),
+                                richStep("division-operator", 28, "/", "/", "integer-division", "左右の整数を割る", "除算演算子", divisionExplanation()),
+                                richStep("division-right", 29, "b", "b", "use-variable-value", VARIABLE_VALUE_USE_CARD, "変数の値", variableValueExplanation("b")),
+                                richStep("result-semicolon", 30, ";", ";", "command-end", "文の終わり", "セミコロン", SEMICOLON_EXPLANATION),
+                                richStep("result-print-command", 31, "System.out.println", "System.out.println", "display-and-newline", DISPLAY_AND_NEWLINE_CARD, "標準出力メソッド", SYSTEM_OUT_PRINTLN_EXPLANATION),
+                                richStep("result-print-value", 32, "result", "result", "use-variable-value", VARIABLE_VALUE_USE_CARD, "変数の値", skippedResultExplanation()),
+                                richStep("result-print-semicolon", 33, ";", ";", "command-end", "文の終わり", "セミコロン", SEMICOLON_EXPLANATION),
+                                richStep("try-close", 34, "}", "}", "close-try", "tryブロックを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION),
+                                richStep("catch-keyword", 35, "catch", "catch", "catch-clause", "発生した例外を受け取る", "catch", catchExplanation()),
+                                richStep("arithmetic-exception", 36, "ArithmeticException", "ArithmeticException", "exception-type", "整数の算術エラーを表す例外", "ArithmeticException", arithmeticExceptionExplanation()),
+                                richStep("exception-parameter", 37, "e", "e", "exception-parameter", "発生した例外を受け取る変数", "例外パラメータ", exceptionParameterExplanation()),
+                                richStep("catch-open", 38, "{", "{", "block-start", BLOCK_START_CARD, "開始波かっこ", BLOCK_START_EXPLANATION),
+                                richStep("error-print-command", 39, "System.out.println", "System.out.println", "display-and-newline", DISPLAY_AND_NEWLINE_CARD, "標準出力メソッド", SYSTEM_OUT_PRINTLN_EXPLANATION),
+                                richStep("error-message", 40, "\"Cannot divide by zero\"", "\"Cannot divide by zero\"", "string-literal", "0で割れないことを伝える文字列", "文字列リテラル", catchMessageExplanation()),
+                                richStep("error-print-semicolon", 41, ";", ";", "command-end", "文の終わり", "セミコロン", SEMICOLON_EXPLANATION),
+                                richStep("catch-close", 42, "}", "}", "close-catch", "catchブロックを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION),
+                                richStep("finished-print-command", 43, "System.out.println", "System.out.println", "display-and-newline", DISPLAY_AND_NEWLINE_CARD, "標準出力メソッド", SYSTEM_OUT_PRINTLN_EXPLANATION),
+                                richStep("finished-message", 44, "\"Finished\"", "\"Finished\"", "string-literal", "例外処理後の継続を示す文字列", "文字列リテラル", finishedMessageExplanation()),
+                                richStep("finished-print-semicolon", 45, ";", ";", "command-end", "文の終わり", "セミコロン", SEMICOLON_EXPLANATION),
+                                richStep("main-close", 46, "}", "}", "close-main", "mainメソッドを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION),
+                                richStep("class-close", 47, "}", "}", "close-class", "Mainクラスを閉じる", "終了波かっこ", BLOCK_END_EXPLANATION));
+        }
+
+        private static List<CodeReadingExplanationSection> integerTypeExplanation() {
+                return List.of(textSection("int型", text("intは整数を扱うためのデータ型です。")));
+        }
+
+        private static List<CodeReadingExplanationSection> variableNameExplanation(String name) {
+                return List.of(textSection("変数" + name, text("", name, "は整数の値を保持する変数の名前です。")));
+        }
+
+        private static List<CodeReadingExplanationSection> variableValueExplanation(String name) {
+                return List.of(textSection("変数の値を使う", text("変数" + name + "に保持されている整数を計算に使います。")));
+        }
+
+        private static List<CodeReadingExplanationSection> tryExplanation() {
+                return List.of(textSection("tryで処理を試す", text("tryブロックには、例外が起こる可能性がある処理を書きます。"), text("例外が投げられると、その場所より後にあるtryブロック内の文は実行されず、対応するcatch節が探されます。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, jls17Reference("§14.20", "The try statement", "try文の構造と例外処理の流れを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.20"), jls17Reference("§11.3", "Run-Time Handling of an Exception", "例外が投げられた場所より後の式や文が評価されず、制御が移ることを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-11.html#jls-11.3")));
+        }
+
+        private static List<CodeReadingExplanationSection> divisionExplanation() {
+                return List.of(textSection("整数の割り算", text("a / bは、aの整数値をbの整数値で割ります。"), text("このコードではbが0なので、整数の除算はArithmeticExceptionを投げます。resultへの代入は完了しません。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, jls17Reference("§15.17.2", "Division Operator /", "整数の除数が0の場合にArithmeticExceptionが投げられることを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.17.2")));
+        }
+
+        private static List<CodeReadingExplanationSection> skippedResultExplanation() {
+                return List.of(textSection("この行が実行されない理由", text("直前のa / bで例外が投げられるため、resultへの代入は完了せず、このprintlnは実行されません。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, jls17Reference("§11.3", "Run-Time Handling of an Exception", "例外が投げられた後、その場所より後にある文へ通常どおり進まないことを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-11.html#jls-11.3")));
+        }
+
+        private static List<CodeReadingExplanationSection> catchExplanation() {
+                return List.of(textSection("catchで例外に対応する", text("catch節は、投げられた例外の実行時の型に対応するものが選ばれます。"), text("このcatchはArithmeticExceptionを受け取り、エラーに対応する処理を実行します。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, jls17Reference("§14.20.1", "Execution of try-catch", "投げられた例外に代入互換なcatchパラメータを持つcatch節が選ばれる手順を定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.20.1")));
+        }
+
+        private static List<CodeReadingExplanationSection> arithmeticExceptionExplanation() {
+                return List.of(textSection("ArithmeticException", text("ArithmeticExceptionは、整数を0で割るなど、例外的な算術条件が起きたことを表す例外クラスです。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, javaSe17ApiReference("ArithmeticException", "java.lang.ArithmeticException", "例外的な算術条件が発生したときに投げられる例外クラスを説明しています。", "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ArithmeticException.html")));
+        }
+
+        private static List<CodeReadingExplanationSection> exceptionParameterExplanation() {
+                return List.of(textSection("例外パラメータe", text("eは、発生したArithmeticExceptionオブジェクトへの参照を受け取るcatchパラメータです。"), text("この教材ではeの情報を直接使わず、わかりやすいメッセージを表示します。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, jls17Reference("§14.20.1", "Execution of try-catch", "選ばれたcatch節のパラメータへ例外値が代入されることを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.20.1")));
+        }
+
+        private static List<CodeReadingExplanationSection> catchMessageExplanation() {
+                return List.of(textSection("例外に対応したメッセージ", text("整数を0で割れなかったことをCannot divide by zeroと表示します。")));
+        }
+
+        private static List<CodeReadingExplanationSection> finishedMessageExplanation() {
+                return List.of(textSection("例外処理の後も続く", text("catchブロックが正常に終わるとtry文全体も正常に終わり、その次の文へ進みます。"), text("そのためCannot divide by zeroの後にFinishedが表示されます。")), officialReferencesSection(OFFICIAL_REFERENCES_TITLE, jls17Reference("§14.20.1", "Execution of try-catch", "選ばれたcatchブロックが正常に完了するとtry文も正常に完了することを定めています。", "https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.20.1")));
+        }
+
+        private static List<CodeReadingPart> createStage16Parts() {
+                return List.of(
+                                part("part-1", 1, "Mainクラスを作る", "public class Main {", List.of("class-public", "class-keyword", "class-name", "class-open"), List.of("public", "class", "Main", "{"), "Mainクラスを宣言する"),
+                                part("part-2", 2, "mainメソッドを作る", "public static void main(String[] args) {", List.of("main-public", "main-static", "main-void", "main-name", "main-string-array", "main-args", "main-open"), List.of("public", "static", "void", "main", "String[]", "args", "{"), "プログラムの開始地点を宣言する"),
+                                part("part-3", 3, "変数aに10を代入する", "int a = 10;", List.of("a-int", "a-name", "a-assignment", "a-literal", "a-semicolon"), List.of("int", "a", "=", "10", ";"), "割られる数10を変数aに代入する"),
+                                part("part-4", 4, "変数bに0を代入する", "int b = 0;", List.of("b-int", "b-name", "b-assignment", "b-literal", "b-semicolon"), List.of("int", "b", "=", "0", ";"), "割る数0を変数bに代入する"),
+                                part("part-5", 5, "tryブロックを始める", "try {", List.of("try-keyword", "try-open"), List.of("try", "{"), "例外が起こる可能性がある処理を囲む"),
+                                part("part-6", 6, "0で割る計算を試す", "int result = a / b;", List.of("result-int", "result-name", "result-assignment", "division-left", "division-operator", "division-right", "result-semicolon"), List.of("int", "result", "=", "a", "/", "b", ";"), "0による整数除算で例外が発生する流れを学ぶ"),
+                                part("part-7", 7, "計算結果を表示する文を読む", "System.out.println(result);", List.of("result-print-command", "result-print-value", "result-print-semicolon"), List.of("System.out.println", "result", ";"), "例外が発生したため実行されない文を確認する"),
+                                part("part-8", 8, "ArithmeticExceptionを受け取る", "} catch (ArithmeticException e) {", List.of("try-close", "catch-keyword", "arithmetic-exception", "exception-parameter", "catch-open"), List.of("}", "catch", "ArithmeticException", "e", "{"), "対応するcatch節で例外を受け取る"),
+                                part("part-9", 9, "エラーメッセージを表示する", "System.out.println(\"Cannot divide by zero\");", List.of("error-print-command", "error-message", "error-print-semicolon"), List.of("System.out.println", "\"Cannot divide by zero\"", ";"), "0で割れないことを表示する"),
+                                part("part-10", 10, "catchブロックを閉じる", "}", List.of("catch-close"), List.of("}"), "例外への対応を終える"),
+                                part("part-11", 11, "例外処理後も実行を続ける", "System.out.println(\"Finished\");", List.of("finished-print-command", "finished-message", "finished-print-semicolon"), List.of("System.out.println", "\"Finished\"", ";"), "catchの後もプログラムが続くことを確認する"),
+                                part("part-12", 12, "mainメソッドを閉じる", "}", List.of("main-close"), List.of("}"), "mainメソッドを閉じる"),
+                                part("part-13", 13, "Mainクラスを閉じる", "}", List.of("class-close"), List.of("}"), "Mainクラスを閉じる"));
+        }
+
+        private static List<CodeReadingCircuitDefinition> createStage16Circuits() {
+                return createStage16Parts().stream()
+                                .map(part -> circuit(part.id(), part.title(), part.stepIds(), part.displayTokens()))
+                                .toList();
+        }
+
+        private static Map<String, List<CodeReadingCodeLineDefinition>> createStage16CodeLines() {
+                return Map.ofEntries(
+                                Map.entry("part-1", List.of(line(List.of("class-public", "class-keyword", "class-name", "class-open"), "", ""))),
+                                Map.entry("part-2", List.of(new CodeReadingCodeLineDefinition(List.of(token("main-public"), token("main-static"), token("main-void"), token("main-name"), new CodeReadingCodeTokenDefinition("main-string-array", "(", ""), new CodeReadingCodeTokenDefinition("main-args", "", ")"), token("main-open")), "", "quiz-reading-code-line--part-2"))),
+                                Map.entry("part-3", List.of(line(List.of("a-int", "a-name", "a-assignment", "a-literal", "a-semicolon"), "", ""))),
+                                Map.entry("part-4", List.of(line(List.of("b-int", "b-name", "b-assignment", "b-literal", "b-semicolon"), "", ""))),
+                                Map.entry("part-5", List.of(line(List.of("try-keyword", "try-open"), "", ""))),
+                                Map.entry("part-6", List.of(line(List.of("result-int", "result-name", "result-assignment", "division-left", "division-operator", "division-right", "result-semicolon"), "", ""))),
+                                Map.entry("part-7", List.of(new CodeReadingCodeLineDefinition(List.of(token("result-print-command"), new CodeReadingCodeTokenDefinition("result-print-value", "(", ")"), token("result-print-semicolon")), "", ""))),
+                                Map.entry("part-8", List.of(new CodeReadingCodeLineDefinition(List.of(token("try-close"), token("catch-keyword"), new CodeReadingCodeTokenDefinition("arithmetic-exception", "(", ""), new CodeReadingCodeTokenDefinition("exception-parameter", "", ")"), token("catch-open")), "", ""))),
+                                Map.entry("part-9", List.of(new CodeReadingCodeLineDefinition(List.of(token("error-print-command"), new CodeReadingCodeTokenDefinition("error-message", "(", ")"), token("error-print-semicolon")), "", ""))),
+                                Map.entry("part-10", List.of(line(List.of("catch-close"), "", ""))),
+                                Map.entry("part-11", List.of(new CodeReadingCodeLineDefinition(List.of(token("finished-print-command"), new CodeReadingCodeTokenDefinition("finished-message", "(", ")"), token("finished-print-semicolon")), "", ""))),
+                                Map.entry("part-12", List.of(line(List.of("main-close"), "", ""))),
+                                Map.entry("part-13", List.of(line(List.of("class-close"), "", ""))));
         }
 
         private static CodeReadingPart part(

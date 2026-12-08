@@ -659,6 +659,43 @@ class QuizControllerTest {
     }
 
     @Test
+    void Stage16は導入から13Partを順番に学習し例外処理の結果を表示できる() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String lessonId = CodeReadingLessonCatalog.STAGE16_LESSON_ID;
+
+        mockMvc.perform(get("/quiz").param("lessonId", lessonId).session(session))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("phase", CodeReadingPhase.INTRO))
+                .andExpect(content().string(containsString("Stage 16")))
+                .andExpect(content().string(containsString("例外処理を使ってエラーに対応しよう")))
+                .andExpect(content().string(containsString("data-glossary-card-term=\"try 例外処理\"")))
+                .andExpect(content().string(containsString("data-glossary-card-term=\"catch 例外処理\"")))
+                .andExpect(content().string(containsString("catch (ArithmeticException e)")));
+
+        mockMvc.perform(post("/quiz/start").param("lessonId", lessonId).session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/quiz?lessonId=" + lessonId));
+
+        for (int part = 1; part <= 13; part++) {
+            mockMvc.perform(get("/quiz").param("lessonId", lessonId).session(session))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Part " + part + " / 13")));
+            courseService.markCurrentPartUnderstoodAndAdvance(session, lessonId);
+        }
+
+        mockMvc.perform(get("/quiz").param("lessonId", lessonId).session(session))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("phase", CodeReadingPhase.SUMMARY))
+                .andExpect(content().string(containsString("Cannot divide by zero")))
+                .andExpect(content().string(containsString("このStageをもう一度")));
+
+        mockMvc.perform(post("/quiz/run").param("lessonId", lessonId).session(session))
+                .andExpect(status().isOk())
+                .andExpect(result -> assertTrue(result.getResponse().getContentAsString()
+                        .contains("data-console-output=\"Cannot divide by zero\nFinished\"")));
+    }
+
+    @Test
     void Stage1から15の導入コードは教材定義の行とPartを正確に対応させる() throws Exception {
         for (var entry : expectedIntroPartIdsByLesson().entrySet()) {
             String lessonId = entry.getKey();
@@ -869,6 +906,11 @@ class QuizControllerTest {
                 "part-8", "", "part-9", "part-10", "part-10", "part-11",
                 "part-11", "part-11", "", "part-12", "part-13", "part-13",
                 "part-14", "part-14", "part-14"
+        ));
+        mappings.put(CodeReadingLessonCatalog.STAGE16_LESSON_ID, List.of(
+                "part-1", "part-2", "part-3", "part-4", "", "part-5",
+                "part-6", "part-7", "part-8", "part-9", "part-10",
+                "part-11", "part-12", "part-13"
         ));
         return mappings;
     }
@@ -1808,7 +1850,7 @@ class QuizControllerTest {
     }
 
     @Test
-    void Stage15完了画面は次Stageへの遷移を表示しない() throws Exception {
+    void Stage15完了画面はStage16への遷移を表示する() throws Exception {
         MockHttpSession session = new MockHttpSession();
         flowService.showSummary(session, CodeReadingLessonCatalog.STAGE15_LESSON_ID);
 
@@ -1818,7 +1860,21 @@ class QuizControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("このStageをもう一度")))
                 .andExpect(content().string(containsString("Stage 1からやり直す")))
-                .andExpect(content().string(not(containsString("Stage 16へ →"))));
+                .andExpect(content().string(containsString("Stage 16へ →")));
+    }
+
+    @Test
+    void Stage16完了画面は次Stageへの遷移を表示しない() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        flowService.showSummary(session, CodeReadingLessonCatalog.STAGE16_LESSON_ID);
+
+        mockMvc.perform(get("/quiz")
+                        .param("lessonId", CodeReadingLessonCatalog.STAGE16_LESSON_ID)
+                        .session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("このStageをもう一度")))
+                .andExpect(content().string(containsString("Stage 1からやり直す")))
+                .andExpect(content().string(not(containsString("Stage 17へ →"))));
     }
 
     @Test
