@@ -20,6 +20,68 @@ class CodeReadingLessonCatalogTest {
             new CodeReadingLessonCatalog();
 
     @Test
+    void Stage16は13Part47Stepと例外処理のコードと実行結果を持つ() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE16_LESSON_ID);
+
+        assertEquals("Stage 16", definition.stageName());
+        assertEquals("例外処理を使ってエラーに対応しよう", definition.learningGoal());
+        assertEquals(13, definition.parts().size());
+        assertEquals(47, definition.steps().size());
+        assertEquals(47, definition.steps().stream().map(step -> step.id()).distinct().count());
+        assertTrue(definition.parts().stream().allMatch(part -> part.stepIds().size() <= 7));
+        assertEquals(14, definition.completedCode().lines().count());
+        assertTrue(definition.completedCode().contains("try {"));
+        assertTrue(definition.completedCode().contains("catch (ArithmeticException e)"));
+        assertEquals("Cannot divide by zero\nFinished", definition.consoleOutput());
+    }
+
+    @Test
+    void Stage16の回路は全47Stepを最大7要素のグループに含む() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE16_LESSON_ID);
+        var circuitStepIds = definition.circuits().stream()
+                .flatMap(circuit -> circuit.stepIds().stream())
+                .toList();
+
+        assertTrue(definition.circuits().stream()
+                .allMatch(circuit -> circuit.stepIds().size() <= 7));
+        assertEquals(47, circuitStepIds.size());
+        assertEquals(47, circuitStepIds.stream().distinct().count());
+        assertEquals(Set.copyOf(definition.steps().stream().map(step -> step.id()).toList()),
+                Set.copyOf(circuitStepIds));
+    }
+
+    @Test
+    void Stage16は例外処理をJavaSE17公式資料に基づき説明する() {
+        var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE16_LESSON_ID);
+
+        assertTrue(allExplanationText(definition, "division-operator")
+                .contains("ArithmeticException"));
+        assertTrue(allExplanationText(definition, "result-print-value")
+                .contains("実行されません"));
+        assertTrue(allExplanationText(definition, "finished-message")
+                .contains("Finished"));
+        assertTrue(definition.getStep("try-keyword").explanationSections().stream()
+                .flatMap(section -> section.officialReferences().stream())
+                .anyMatch(reference -> reference.uri().toString().contains("jls-14.20")));
+        assertTrue(definition.getStep("arithmetic-exception").explanationSections().stream()
+                .flatMap(section -> section.officialReferences().stream())
+                .anyMatch(reference -> reference.uri().toString().contains("ArithmeticException.html")));
+    }
+
+    @Test
+    void Stage16は既存の共通Explanationを再利用する() {
+        var stage15 = catalog.getDefinition(CodeReadingLessonCatalog.STAGE15_LESSON_ID);
+        var stage16 = catalog.getDefinition(CodeReadingLessonCatalog.STAGE16_LESSON_ID);
+
+        assertSame(stage15.getStep("class-public").explanationSections(),
+                stage16.getStep("class-public").explanationSections());
+        assertSame(stage15.getStep("main-static").explanationSections(),
+                stage16.getStep("main-static").explanationSections());
+        assertSame(stage15.getStep("car-print-command").explanationSections(),
+                stage16.getStep("error-print-command").explanationSections());
+    }
+
+    @Test
     void Stage15は14Part64Stepとインターフェースのコードと実行結果を持つ() {
         var definition = catalog.getDefinition(CodeReadingLessonCatalog.STAGE15_LESSON_ID);
 
@@ -968,7 +1030,7 @@ class CodeReadingLessonCatalogTest {
     }
 
     @Test
-    void Stage3からStage15まで順に遷移しStage15の次は存在しない() {
+    void Stage3からStage16まで順に遷移しStage16の次は存在しない() {
         assertEquals(CodeReadingLessonCatalog.STAGE4_LESSON_ID,
                 catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE3_LESSON_ID)
                         .orElseThrow().lessonId());
@@ -1005,7 +1067,10 @@ class CodeReadingLessonCatalogTest {
         assertEquals(CodeReadingLessonCatalog.STAGE15_LESSON_ID,
                 catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE14_LESSON_ID)
                         .orElseThrow().lessonId());
-        assertTrue(catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE15_LESSON_ID).isEmpty());
+        assertEquals(CodeReadingLessonCatalog.STAGE16_LESSON_ID,
+                catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE15_LESSON_ID)
+                        .orElseThrow().lessonId());
+        assertTrue(catalog.getNextDefinition(CodeReadingLessonCatalog.STAGE16_LESSON_ID).isEmpty());
     }
 
     @Test
